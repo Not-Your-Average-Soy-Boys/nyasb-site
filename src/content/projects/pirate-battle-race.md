@@ -7,6 +7,9 @@ status: "playtest"
 featured: true
 order: 6
 year: "2026"
+cover: "/showcase/pirate-battle-race/cover-wide.jpg"
+coverTall: "/showcase/pirate-battle-race/cover-tall.jpg"
+icon: "/showcase/pirate-battle-race/icon.png"
 stack: ["Unity", "C#", "Custom Relay", "Windows / iOS"]
 theme:
   surface: "#EEF7FD"

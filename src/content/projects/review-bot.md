@@ -7,6 +7,8 @@ status: "active"
 featured: true
 order: 7
 year: "2026"
+cover: "/showcase/review-bot/cover-wide.jpg"
+coverTall: "/showcase/review-bot/cover-tall.jpg"
 stack: ["Python", "Next.js 15", "React 19", "gVisor", "Postgres", "Redis"]
 theme:
   surface: "#F1F7F4"

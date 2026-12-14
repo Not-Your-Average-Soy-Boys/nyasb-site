@@ -7,6 +7,8 @@ status: "playtest"
 featured: true
 order: 5
 year: "2026"
+cover: "/showcase/partisan-warfare/cover-wide.jpg"
+coverTall: "/showcase/partisan-warfare/cover-tall.jpg"
 stack: ["Unreal Engine 5.9", "C++", "Blueprints", "Multiplayer"]
 theme:
   surface: "#F2F4F9"

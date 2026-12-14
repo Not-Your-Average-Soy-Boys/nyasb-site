@@ -7,6 +7,8 @@ status: "active"
 featured: true
 order: 2
 year: "2026"
+cover: "/showcase/kitwise/cover-wide.jpg"
+coverTall: "/showcase/kitwise/cover-tall.jpg"
 stack: ["SwiftUI", "Cloudflare Workers", "D1", "Better Auth"]
 url: "https://kitwiseapp.com"
 icon: "/showcase/kitwise/icon.png"

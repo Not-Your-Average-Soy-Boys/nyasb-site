@@ -3,58 +3,17 @@ interface SplashSlice {
   slug: string;
   title: string;
   category: string;
-  image: string;
   bg: string;
-  accent: string;
-  position?: string;
 }
 
+// Cover art lives at /showcase/<slug>/cover-tall.jpg (logo is part of the art).
 const SLICES: SplashSlice[] = [
-  {
-    slug: 'cadence',
-    title: 'Cadence',
-    category: 'Meeting AI',
-    image: '/showcase/cadence/iphone-transcript.jpg',
-    bg: '#2B6A5F',
-    accent: '#2B6A5F',
-    position: 'center 22%',
-  },
-  {
-    slug: 'kitwise',
-    title: 'Kitwise',
-    category: 'Study App',
-    image: '/showcase/kitwise/03-plan.png',
-    bg: '#0F3D3A',
-    accent: '#1F6F66',
-    position: 'center 72%',
-  },
-  {
-    slug: 'cliptailor',
-    title: 'ClipTailor',
-    category: 'Video Editor',
-    image: '/showcase/cliptailor/card-carousel.jpg',
-    bg: '#10151C',
-    accent: '#0B7285',
-    position: 'center center',
-  },
-  {
-    slug: 'evident',
-    title: 'Current Care',
-    category: 'Clinical Evidence',
-    image: '/showcase/evident/08-feed.png',
-    bg: '#0F1B2D',
-    accent: '#0A6B5E',
-    position: 'center 18%',
-  },
-  {
-    slug: 'partisan-warfare',
-    title: 'Partisan Warfare',
-    category: 'Unreal 5.9 Game',
-    image: '/showcase/partisan-warfare/hall.jpg',
-    bg: '#14213D',
-    accent: '#C83E37',
-    position: 'center center',
-  },
+  { slug: 'cadence', title: 'Cadence', category: 'Meeting AI', bg: '#0d2723' },
+  { slug: 'kitwise', title: 'Kitwise', category: 'Study App', bg: '#0F3D3A' },
+  { slug: 'cliptailor', title: 'ClipTailor', category: 'Video Editor', bg: '#141238' },
+  { slug: 'evident', title: 'Current Care', category: 'Clinical Evidence', bg: '#0F1B2D' },
+  { slug: 'pirate-battle-race', title: 'Pirate Battle Race', category: 'Multiplayer Game', bg: '#0b3954' },
+  { slug: 'partisan-warfare', title: 'Partisan Warfare', category: 'Unreal 5.9 Game', bg: '#0b1222' },
 ];
 ---
 
@@ -64,21 +23,11 @@ const SLICES: SplashSlice[] = [
       <a
         href={`/projects/${slice.slug}/`}
         class="splash-slice"
-        style={`--slice-bg: ${slice.bg}; --slice-accent: ${slice.accent};`}
+        style={`--slice-bg: ${slice.bg};`}
         aria-label={`View ${slice.title} (${slice.category})`}
       >
-        <img
-          src={slice.image}
-          alt={`${slice.title} preview`}
-          style={`object-position: ${slice.position || 'center'};`}
-          decoding="async"
-        />
+        <img src={`/showcase/${slice.slug}/cover-tall.jpg`} alt={`${slice.title} cover art`} decoding="async" />
         <div class="slice-vignette" aria-hidden="true"></div>
-        <div class="slice-label">
-          <span class="slice-dot" aria-hidden="true"></span>
-          <span class="slice-name">{slice.title}</span>
-          <span class="slice-cat">{slice.category}</span>
-        </div>
       </a>
     ))}
   </div>
@@ -97,7 +46,7 @@ const SLICES: SplashSlice[] = [
   .hero-splash {
     position: relative;
     width: 100%;
-    height: clamp(360px, 54vh, 540px);
+    height: clamp(420px, 62vh, 620px);
     overflow: hidden;
     background: #0f172a;
     border-bottom: 1px solid var(--border);
@@ -128,7 +77,7 @@ const SLICES: SplashSlice[] = [
     height: 100%;
     object-fit: cover;
     transform: scale(1.03);
-    filter: saturate(1.06) brightness(0.86);
+    filter: brightness(0.92);
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
   }
 
@@ -137,9 +86,9 @@ const SLICES: SplashSlice[] = [
     inset: 0;
     background: linear-gradient(
       to bottom,
-      rgba(9, 13, 22, 0.28) 0%,
-      rgba(9, 13, 22, 0.46) 48%,
-      rgba(9, 13, 22, 0.68) 100%
+      rgba(9, 13, 22, 0.12) 0%,
+      rgba(9, 13, 22, 0.05) 60%,
+      rgba(9, 13, 22, 0.2) 100%
     );
     transition: opacity 0.3s ease;
   }
@@ -154,60 +103,11 @@ const SLICES: SplashSlice[] = [
 
   .splash-slice:hover img {
     transform: scale(1.08);
-    filter: saturate(1.14) brightness(0.98);
+    filter: brightness(1.04);
   }
 
   .splash-slice:hover .slice-vignette {
-    opacity: 0.72;
-  }
-
-  .slice-label {
-    position: absolute;
-    left: 0.85rem;
-    right: 0.85rem;
-    bottom: 0.9rem;
-    z-index: 3;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.36rem 0.72rem;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.64);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    color: #ffffff;
-    font-size: 0.76rem;
-    width: fit-content;
-    max-width: calc(100% - 1.7rem);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: transform 0.22s ease, background-color 0.22s ease;
-  }
-
-  .splash-slice:hover .slice-label {
-    transform: translateY(-2px);
-    background: rgba(15, 23, 42, 0.85);
-  }
-
-  .slice-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: var(--slice-accent);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
-    flex-shrink: 0;
-  }
-
-  .slice-name {
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
-
-  .slice-cat {
-    color: rgba(255, 255, 255, 0.74);
-    font-weight: 500;
+    opacity: 0;
   }
 
   /* Centered NYASB lockup floating across all 5 slices */
@@ -282,19 +182,38 @@ const SLICES: SplashSlice[] = [
     text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
   }
 
-  @media (max-width: 900px) {
-    .slice-cat {
-      display: none;
-    }
-  }
-
+  /* Mobile: 3x2 grid with the NYASB lockup in its own band between the rows */
   @media (max-width: 680px) {
     .hero-splash {
-      height: 360px;
+      height: 640px;
     }
 
-    .slice-label {
+    .splash-panels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr 136px 1fr;
+    }
+
+    .splash-slice:nth-child(n + 4) {
+      grid-row: 3;
+    }
+
+    .splash-scrim {
       display: none;
+    }
+
+    .splash-sub {
+      font-size: 0.85rem;
+      margin-top: 0.55rem;
+    }
+
+    .splash-slice {
+      border-bottom: 2px solid rgba(15, 23, 42, 0.55);
+    }
+
+    .splash-panels:hover .splash-slice,
+    .splash-panels:hover .splash-slice:hover {
+      flex-grow: 1;
     }
   }
 </style>
