@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProductShowcase from '../../components/ProductShowcase.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { CATEGORY_LABELS, getSortedProjects } from '../../utils/content';
 
@@ -27,8 +26,8 @@ const counts: Record<string, number> = {
     <span class="eyebrow">Products · 2024–2026</span>
     <h1 class="page-title">What we’ve built together.</h1>
     <p class="page-lead">
-      Every active app, game, and developer tool styled in its own visual language with real product
-      screenshots. Click any screenshot to inspect it full-size.
+      Every app, game, and developer tool we’ve shipped or are building now. Open any product for
+      the full story, screenshots, and stack.
     </p>
 
     <div class="filter-bar" role="group" aria-label="Filter products by category">
@@ -47,9 +46,9 @@ const counts: Record<string, number> = {
   </section>
 
   <section class="container showcase-wrap" id="product-showcase-list">
-    <div class="showcase-stack">
+    <div class="library-grid">
       {showcased.map((project) => (
-        <ProductShowcase project={project} showAllScreenshots={true} />
+        <ProjectCard project={project} />
       ))}
     </div>
   </section>
@@ -61,7 +60,7 @@ const counts: Record<string, number> = {
 
     <div class="archive-grid" id="archive-grid">
       {archived.map((project) => (
-        <ProjectCard project={project} />
+        <ProjectCard project={project} size="compact" />
       ))}
     </div>
   </section>
@@ -116,16 +115,26 @@ const counts: Record<string, number> = {
     margin-top: 2rem;
   }
 
-  .showcase-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 1.85rem;
+  .library-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .archive-section .section-heading h2 {
+    color: var(--ink-secondary);
   }
 
   .archive-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.15rem;
+  }
+
+  @media (max-width: 760px) {
+    .library-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 960px) {

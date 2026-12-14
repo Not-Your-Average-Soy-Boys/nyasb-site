@@ -7,6 +7,7 @@ status: "active"
 featured: false
 order: 8
 year: "2026"
+cover: "/showcase/boards/cover-wide.jpg"
 stack: ["TypeScript", "Cloudflare Workers", "D1 FTS5", "SwiftUI"]
 theme:
   surface: "#F3F4FC"
