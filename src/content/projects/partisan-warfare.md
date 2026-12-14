@@ -22,11 +22,6 @@ theme:
   border: "rgba(20, 33, 61, 0.15)"
   dark: false
   serifTitle: false
-screenshots:
-  - src: "/showcase/partisan-warfare/delegate.jpg"
-    alt: "Partisan Warfare delegate in a red cap and headset in front of The Spin Room stage at Convention Hall"
-    caption: "Convention Hall — Playtest 0.3.4"
-    kind: "wide"
 highlights:
   - "Built in Unreal Engine 5.9 combining C++ gameplay systems and Blueprints"
   - "Quick Join, Host Room and Solo Practice from the in-game menu, with copyable room invites"
