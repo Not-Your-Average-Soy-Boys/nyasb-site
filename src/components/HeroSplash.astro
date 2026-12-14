@@ -4,16 +4,18 @@ interface SplashSlice {
   title: string;
   category: string;
   bg: string;
+  /** Where the logo sits in the art; the crop and hover zoom stay anchored there. */
+  logo: 'top' | 'bottom';
 }
 
 // Cover art lives at /showcase/<slug>/cover-tall.jpg (logo is part of the art).
 const SLICES: SplashSlice[] = [
-  { slug: 'cadence', title: 'Cadence', category: 'Meeting AI', bg: '#0d2723' },
-  { slug: 'kitwise', title: 'Kitwise', category: 'Study App', bg: '#0F3D3A' },
-  { slug: 'cliptailor', title: 'ClipTailor', category: 'Video Editor', bg: '#141238' },
-  { slug: 'evident', title: 'Current Care', category: 'Clinical Evidence', bg: '#0F1B2D' },
-  { slug: 'pirate-battle-race', title: 'Pirate Battle Race', category: 'Multiplayer Game', bg: '#0b3954' },
-  { slug: 'partisan-warfare', title: 'Partisan Warfare', category: 'Unreal 5.9 Game', bg: '#0b1222' },
+  { slug: 'cadence', title: 'Cadence', category: 'Meeting AI', bg: '#0d2723', logo: 'bottom' },
+  { slug: 'kitwise', title: 'Kitwise', category: 'Study App', bg: '#0F3D3A', logo: 'top' },
+  { slug: 'cliptailor', title: 'ClipTailor', category: 'Video Editor', bg: '#141238', logo: 'bottom' },
+  { slug: 'evident', title: 'Current Care', category: 'Clinical Evidence', bg: '#0F1B2D', logo: 'top' },
+  { slug: 'pirate-battle-race', title: 'Pirate Battle Race', category: 'Multiplayer Game', bg: '#0b3954', logo: 'bottom' },
+  { slug: 'partisan-warfare', title: 'Partisan Warfare', category: 'Unreal 5.9 Game', bg: '#0b1222', logo: 'bottom' },
 ];
 ---
 
@@ -23,7 +25,7 @@ const SLICES: SplashSlice[] = [
       <a
         href={`/projects/${slice.slug}/`}
         class="splash-slice"
-        style={`--slice-bg: ${slice.bg};`}
+        style={`--slice-bg: ${slice.bg}; --focus-y: ${slice.logo === 'top' ? '0%' : '100%'}; --zoom-y: ${slice.logo === 'top' ? '22%' : '84%'};`}
         aria-label={`View ${slice.title} (${slice.category})`}
       >
         <img src={`/showcase/${slice.slug}/cover-tall.jpg`} alt={`${slice.title} cover art`} decoding="async" />
@@ -76,7 +78,9 @@ const SLICES: SplashSlice[] = [
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% var(--focus-y);
     transform: scale(1.03);
+    transform-origin: 50% var(--zoom-y);
     filter: brightness(0.92);
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
   }
