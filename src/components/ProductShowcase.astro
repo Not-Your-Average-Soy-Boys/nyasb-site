@@ -1,0 +1,421 @@
+---
+import type { ProjectEntry } from '../utils/content';
+import { CATEGORY_LABELS, STATUS_LABELS } from '../utils/content';
+
+interface Props {
+  project: ProjectEntry;
+  showAllScreenshots?: boolean;
+}
+
+const { project, showAllScreenshots = false } = Astro.props;
+const {
+  title,
+  tagline,
+  category,
+  status,
+  year,
+  stack,
+  url,
+  icon,
+  screenshots,
+  highlights,
+  theme,
+} = project.data;
+
+const t = theme ?? {
+  surface: '#F6F7F9',
+  surfaceAlt: '#ECEFF3',
+  ink: '#111827',
+  inkMuted: '#4B5563',
+  accent: '#111827',
+  accentInk: '#FFFFFF',
+  border: 'rgba(17, 24, 39, 0.1)',
+  dark: false,
+  serifTitle: false,
+};
+
+const visibleShots = showAllScreenshots ? screenshots : screenshots.slice(0, 3);
+const allPhones = visibleShots.length > 0 && visibleShots.every((s) => s.kind === 'phone');
+const hasDesktopAndPhone =
+  visibleShots.some((s) => s.kind === 'desktop') && visibleShots.some((s) => s.kind === 'phone');
+const layoutClass =
+  visibleShots.length === 0
+    ? 'layout-no-media'
+    : allPhones
+      ? 'layout-phones'
+      : hasDesktopAndPhone
+        ? 'layout-mixed'
+        : 'layout-wide';
+
+const styleVars = [
+  `--p-surface: ${t.surface}`,
+  `--p-surface-alt: ${t.surfaceAlt || t.surface}`,
+  `--p-ink: ${t.ink}`,
+  `--p-muted: ${t.inkMuted}`,
+  `--p-accent: ${t.accent}`,
+  `--p-accent-ink: ${t.accentInk}`,
+  `--p-border: ${t.border}`,
+].join('; ');
+---
+
+<article
+  class={`splashboard ${layoutClass} ${t.serifTitle ? 'serif-title' : ''}`}
+  style={styleVars}
+  data-category={category}
+  data-status={status}
+>
+  <div class="sb-header">
+    <div class="sb-identity">
+      {icon ? (
+        <img src={icon} alt={`${title} icon`} class="sb-icon" width="52" height="52" loading="lazy" />
+      ) : (
+        <div class="sb-icon sb-icon-fallback" aria-hidden="true">
+          {title.slice(0, 2).toUpperCase()}
+        </div>
+      )}
+
+      <div>
+        <div class="sb-badges">
+          <span class="sb-cat">{CATEGORY_LABELS[category]} · {year}</span>
+          <span class={`status-pill status-${status}`}>{STATUS_LABELS[status]}</span>
+        </div>
+        <h3 class="sb-title">
+          <a href={`/projects/${project.id}/`}>{title}</a>
+        </h3>
+      </div>
+    </div>
+
+    <div class="sb-actions">
+      {url && (
+        <a href={url} class="sb-btn sb-btn-accent" target="_blank" rel="noreferrer">
+          Visit {new URL(url).hostname.replace(/^www\./, '')} ↗
+        </a>
+      )}
+      <a href={`/projects/${project.id}/`} class="sb-btn">Details →</a>
+    </div>
+  </div>
+
+  <p class="sb-tagline">{tagline}</p>
+
+  {visibleShots.length > 0 ? (
+    <div class={`sb-gallery ${layoutClass}`}>
+      {visibleShots.map((shot) => (
+        <figure class={`sb-shot shot-${shot.kind}`}>
+          <button
+            type="button"
+            class="sb-shot-btn"
+            data-lightbox-src={shot.src}
+            data-lightbox-alt={shot.alt}
+            data-lightbox-caption={`${title} — ${shot.caption || shot.alt}`}
+            aria-label={`Inspect screenshot: ${shot.caption || shot.alt}`}
+          >
+            <img src={shot.src} alt={shot.alt} decoding="async" />
+          </button>
+          {shot.caption && <figcaption>{shot.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  ) : (
+    highlights.length > 0 && (
+      <div class="sb-highlights-grid">
+        {highlights.map((h) => (
+          <div class="sb-highlight-tile">
+            <span class="sb-highlight-dot" aria-hidden="true"></span>
+            <p>{h}</p>
+          </div>
+        ))}
+      </div>
+    )
+  )}
+
+  <div class="sb-footer">
+    <div class="sb-stack">
+      {stack.map((tech) => (
+        <span class="sb-chip">{tech}</span>
+      ))}
+    </div>
+    {visibleShots.length > 0 && (
+      <span class="sb-zoom-hint">Click any screenshot to enlarge</span>
+    )}
+  </div>
+</article>
+
+<style>
+  .splashboard {
+    background: linear-gradient(155deg, var(--p-surface) 0%, var(--p-surface-alt) 100%);
+    color: var(--p-ink);
+    border: 1px solid var(--p-border);
+    border-radius: 24px;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .splashboard:hover {
+    box-shadow: 0 24px 60px -30px rgba(17, 24, 39, 0.16);
+  }
+
+  .sb-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+  }
+
+  .sb-identity {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+  }
+
+  .sb-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: #ffffff;
+    border: 1px solid var(--p-border);
+    box-shadow: 0 8px 20px -10px rgba(17, 24, 39, 0.22);
+    flex-shrink: 0;
+  }
+
+  .sb-icon-fallback {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--p-accent);
+    color: var(--p-accent-ink);
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .sb-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .sb-cat {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--p-muted);
+  }
+
+  .sb-title {
+    margin: 0.2rem 0 0;
+    font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+    line-height: 1.1;
+    color: var(--p-ink);
+  }
+
+  .serif-title .sb-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.1vw, 2.5rem);
+    letter-spacing: -0.01em;
+  }
+
+  .sb-title a:hover {
+    opacity: 0.8;
+  }
+
+  .sb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .sb-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.55rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--p-border);
+    background: rgba(255, 255, 255, 0.78);
+    color: var(--p-ink);
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .sb-btn:hover {
+    background: #ffffff;
+    border-color: var(--p-ink);
+  }
+
+  .sb-btn-accent {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    color: var(--p-accent-ink);
+  }
+
+  .sb-btn-accent:hover {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    color: var(--p-accent-ink);
+    filter: brightness(1.08);
+  }
+
+  .sb-tagline {
+    margin: -0.25rem 0 0;
+    max-width: 68ch;
+    font-size: 1.03rem;
+    line-height: 1.65;
+    color: var(--p-muted);
+  }
+
+  /* Galleries */
+  .sb-gallery {
+    display: grid;
+    gap: 1.05rem;
+    align-items: end;
+  }
+
+  .sb-gallery.layout-phones {
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  }
+
+  .sb-gallery.layout-mixed {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.72fr) minmax(0, 1.35fr);
+  }
+
+  .sb-gallery.layout-wide {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+
+  .sb-shot {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .sb-shot-btn {
+    appearance: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+    border: 1px solid var(--p-border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 18px 40px -24px rgba(17, 24, 39, 0.28);
+    cursor: zoom-in;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .sb-shot-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 26px 52px -24px rgba(17, 24, 39, 0.34);
+  }
+
+  .sb-shot-btn img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .shot-phone .sb-shot-btn {
+    border-radius: 20px;
+  }
+
+  .shot-desktop .sb-shot-btn img,
+  .shot-wide .sb-shot-btn img {
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .sb-shot figcaption {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--p-muted);
+    padding-inline: 0.2rem;
+  }
+
+  /* Highlights fallback when a project has no screenshots yet */
+  .sb-highlights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.85rem;
+  }
+
+  .sb-highlight-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 1rem 1.1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid var(--p-border);
+  }
+
+  .sb-highlight-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--p-accent);
+    margin-top: 0.48rem;
+    flex-shrink: 0;
+  }
+
+  .sb-highlight-tile p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--p-ink);
+  }
+
+  .sb-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.95rem;
+    border-top: 1px solid var(--p-border);
+  }
+
+  .sb-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .sb-chip {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--p-border);
+    color: var(--p-ink);
+  }
+
+  .sb-zoom-hint {
+    font-size: 0.76rem;
+    color: var(--p-muted);
+  }
+
+  @media (max-width: 900px) {
+    .sb-gallery.layout-mixed {
+      grid-template-columns: 1fr;
+    }
+
+    .sb-gallery.layout-phones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 520px) {
+    .sb-gallery.layout-phones {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+    }
+  }
+</style>

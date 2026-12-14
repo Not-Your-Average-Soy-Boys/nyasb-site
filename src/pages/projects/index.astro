@@ -1,9 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductShowcase from '../../components/ProductShowcase.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { CATEGORY_LABELS, getSortedProjects } from '../../utils/content';
 
 const projects = await getSortedProjects();
+const showcased = projects.filter((p) => p.data.category !== 'archive');
+const archived = projects.filter((p) => p.data.category === 'archive');
 
 const categories = ['all', 'app', 'game', 'tool', 'archive'] as const;
 const counts: Record<string, number> = {
@@ -16,19 +19,19 @@ const counts: Record<string, number> = {
 ---
 
 <BaseLayout
-  title="Projects"
-  description="Curated catalog of apps, multiplayer games, developer tools, and experiments built by Spencer Rhodes and Sam Richards at NYASB."
+  title="Products"
+  description="Product showcase of apps, multiplayer games, developer tools, and earlier experiments built by Spencer Rhodes and Sam Richards at NYASB."
   currentPath="/projects/"
 >
   <section class="section container page-intro">
-    <span class="eyebrow">Catalog · 2024–2026</span>
-    <h1 class="page-title">Things we’ve built together.</h1>
+    <span class="eyebrow">Products · 2024–2026</span>
+    <h1 class="page-title">What we’ve built together.</h1>
     <p class="page-lead">
-      A curated shelf from our GitHub organization — spanning shipping iOS &amp; desktop apps,
-      multiplayer game prototypes, agent tooling, and the early experiments that kicked it all off.
+      Every active app, game, and developer tool styled in its own visual language with real product
+      screenshots. Click any screenshot to inspect it full-size.
     </p>
 
-    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+    <div class="filter-bar" role="group" aria-label="Filter products by category">
       {categories.map((cat) => (
         <button
           type="button"
@@ -36,16 +39,28 @@ const counts: Record<string, number> = {
           data-filter={cat}
           aria-pressed={cat === 'all' ? 'true' : 'false'}
         >
-          <span>{cat === 'all' ? 'All Builds' : CATEGORY_LABELS[cat]}</span>
+          <span>{cat === 'all' ? 'All Products' : CATEGORY_LABELS[cat]}</span>
           <span class="filter-count">{counts[cat]}</span>
         </button>
       ))}
     </div>
   </section>
 
-  <section class="container catalog-wrap">
-    <div class="catalog-grid" id="project-catalog">
-      {projects.map((project) => (
+  <section class="container showcase-wrap" id="product-showcase-list">
+    <div class="showcase-stack">
+      {showcased.map((project) => (
+        <ProductShowcase project={project} showAllScreenshots={true} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section container archive-section" id="archive-section">
+    <div class="section-heading">
+      <h2>Earlier Builds &amp; Archive</h2>
+    </div>
+
+    <div class="archive-grid" id="archive-grid">
+      {archived.map((project) => (
         <ProjectCard project={project} />
       ))}
     </div>
@@ -54,7 +69,7 @@ const counts: Record<string, number> = {
 
 <style>
   .page-intro {
-    padding-top: clamp(2.4rem, 5vw, 3.75rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
   .filter-bar {
@@ -69,51 +84,58 @@ const counts: Record<string, number> = {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    padding: 0.44rem 0.78rem;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
+    font-family: var(--font-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0.48rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
     color: var(--ink-secondary);
     cursor: pointer;
     transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
   }
 
   .filter-btn:hover {
-    border-color: var(--border-strong);
+    border-color: var(--ink);
     color: var(--ink);
   }
 
   .filter-btn[aria-pressed='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
   }
 
   .filter-count {
-    font-size: 0.68rem;
-    opacity: 0.75;
+    font-size: 0.78rem;
+    opacity: 0.72;
   }
 
-  .catalog-wrap {
-    margin-top: 1.75rem;
+  .showcase-wrap {
+    margin-top: 2rem;
   }
 
-  .catalog-grid {
+  .showcase-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.85rem;
+  }
+
+  .archive-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.15rem;
   }
 
   @media (max-width: 960px) {
-    .catalog-grid {
+    .archive-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 
   @media (max-width: 640px) {
-    .catalog-grid {
+    .archive-grid {
       grid-template-columns: 1fr;
     }
   }
@@ -121,16 +143,32 @@ const counts: Record<string, number> = {
 
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
-  const cards = document.querySelectorAll<HTMLElement>('#project-catalog [data-category]');
+  const boards = document.querySelectorAll<HTMLElement>('#product-showcase-list [data-category]');
+  const archiveCards = document.querySelectorAll<HTMLElement>('#archive-grid [data-category]');
+  const archiveSection = document.getElementById('archive-section');
+  const showcaseWrap = document.getElementById('product-showcase-list');
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.filter || 'all';
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      cards.forEach((card) => {
-        const match = cat === 'all' || card.dataset.category === cat;
-        card.style.display = match ? '' : 'none';
+
+      let shownBoards = 0;
+      boards.forEach((el) => {
+        const match = cat === 'all' || el.dataset.category === cat;
+        el.style.display = match ? '' : 'none';
+        if (match) shownBoards++;
       });
+
+      let shownArchive = 0;
+      archiveCards.forEach((el) => {
+        const match = cat === 'all' || el.dataset.category === cat;
+        el.style.display = match ? '' : 'none';
+        if (match) shownArchive++;
+      });
+
+      if (showcaseWrap) showcaseWrap.style.display = shownBoards > 0 ? '' : 'none';
+      if (archiveSection) archiveSection.style.display = shownArchive > 0 ? '' : 'none';
     });
   });
 </script>

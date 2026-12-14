@@ -1,6 +1,25 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+const screenshotSchema = z.object({
+  src: z.string(),
+  alt: z.string(),
+  caption: z.string().optional(),
+  kind: z.enum(['desktop', 'phone', 'wide', 'card']).default('wide'),
+});
+
+const themeSchema = z.object({
+  surface: z.string(),
+  surfaceAlt: z.string().optional(),
+  ink: z.string(),
+  inkMuted: z.string(),
+  accent: z.string(),
+  accentInk: z.string().default('#ffffff'),
+  border: z.string(),
+  dark: z.boolean().default(false),
+  serifTitle: z.boolean().default(false),
+});
+
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
   schema: z.object({
@@ -15,7 +34,9 @@ const projects = defineCollection({
     stack: z.array(z.string()).default([]),
     url: z.string().url().optional(),
     repoUrl: z.string().url().optional(),
-    accent: z.enum(['cyan', 'amber', 'violet', 'emerald']).default('cyan'),
+    icon: z.string().optional(),
+    screenshots: z.array(screenshotSchema).default([]),
+    theme: themeSchema.optional(),
     highlights: z.array(z.string()).default([]),
   }),
 });

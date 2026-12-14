@@ -16,13 +16,13 @@ const {
 
 const pageTitle =
   title === STUDIO.shortName
-    ? `${STUDIO.shortName} — Indie Software & Game Studio`
+    ? `${STUDIO.shortName} — Products, Games & Engineering`
     : `${title} · ${STUDIO.shortName}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -40,17 +40,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-
-    <script is:inline>
-      (() => {
-        const stored = localStorage.getItem('nyasb-theme');
-        const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-      })();
-    </script>
 
     <script
       defer
@@ -65,29 +57,14 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         <a href="/" class="brand" aria-label="NYASB Home">
           <span class="brand-mark" aria-hidden="true">NY</span>
           <span>{STUDIO.shortName}</span>
-          <span class="brand-sub">Boston · Lab</span>
+          <span class="brand-sub">{STUDIO.location}</span>
         </a>
 
         <nav class="nav" aria-label="Primary navigation">
-          <a href="/projects/" aria-current={currentPath.startsWith('/projects') ? 'page' : undefined}>Projects</a>
+          <a href="/projects/" aria-current={currentPath.startsWith('/projects') || currentPath.startsWith('/products') ? 'page' : undefined}>Products</a>
           <a href="/blog/" aria-current={currentPath.startsWith('/blog') ? 'page' : undefined}>Devlog</a>
           <a href="/about/" aria-current={currentPath.startsWith('/about') ? 'page' : undefined}>About</a>
           <a href="/contact-us/" aria-current={currentPath.startsWith('/contact-us') ? 'page' : undefined}>Contact</a>
-          <button
-            type="button"
-            class="theme-toggle"
-            id="theme-toggle"
-            aria-label="Toggle dark and light blueprint theme"
-            title="Toggle theme"
-          >
-            <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="4"></circle>
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            </svg>
-            <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
-            </svg>
-          </button>
         </nav>
       </div>
     </header>
@@ -102,11 +79,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           <span>© {new Date().getFullYear()} {STUDIO.legalName}</span>
           <span style="margin: 0 0.5rem; opacity: 0.45;">·</span>
           <span>{STUDIO.location}</span>
-          <span style="margin: 0 0.5rem; opacity: 0.45;">·</span>
-          <span>{STUDIO.coords}</span>
         </div>
         <div class="footer-links">
-          <a href={STUDIO.githubOrg} target="_blank" rel="noreferrer">GitHub Org</a>
+          <a href={STUDIO.githubOrg} target="_blank" rel="noreferrer">GitHub</a>
           <a href="/rss.xml">RSS</a>
           <a href="/privacy-policy/">Privacy Policy</a>
           <a href="/cadence-terms/">Cadence Terms</a>
@@ -116,23 +91,43 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       </div>
     </footer>
 
-    <style>
-      .icon-sun { display: block; }
-      .icon-moon { display: none; }
-      :global([data-theme='light']) .icon-sun { display: none; }
-      :global([data-theme='light']) .icon-moon { display: block; }
-    </style>
+    <div class="lightbox-backdrop" id="nyasb-lightbox" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <div class="lightbox-inner">
+        <button type="button" class="lightbox-close" id="lightbox-close">Close ×</button>
+        <img id="lightbox-img" src="" alt="" />
+        <p class="lightbox-caption" id="lightbox-caption"></p>
+      </div>
+    </div>
 
     <script is:inline>
       (() => {
-        const btn = document.getElementById('theme-toggle');
-        if (!btn) return;
-        btn.addEventListener('click', () => {
-          const current = document.documentElement.getAttribute('data-theme') || 'dark';
-          const next = current === 'dark' ? 'light' : 'dark';
-          document.documentElement.setAttribute('data-theme', next);
-          localStorage.setItem('nyasb-theme', next);
-          window.dispatchEvent(new CustomEvent('theme-change', { detail: { theme: next } }));
+        const box = document.getElementById('nyasb-lightbox');
+        const img = document.getElementById('lightbox-img');
+        const cap = document.getElementById('lightbox-caption');
+        const closeBtn = document.getElementById('lightbox-close');
+        if (!box || !img || !cap || !closeBtn) return;
+
+        const close = () => {
+          box.classList.remove('open');
+          img.src = '';
+        };
+
+        document.addEventListener('click', (e) => {
+          const trigger = e.target.closest('[data-lightbox-src]');
+          if (!trigger) return;
+          e.preventDefault();
+          img.src = trigger.getAttribute('data-lightbox-src') || '';
+          img.alt = trigger.getAttribute('data-lightbox-alt') || '';
+          cap.textContent = trigger.getAttribute('data-lightbox-caption') || '';
+          box.classList.add('open');
+        });
+
+        closeBtn.addEventListener('click', close);
+        box.addEventListener('click', (e) => {
+          if (e.target === box) close();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') close();
         });
       })();
     </script>

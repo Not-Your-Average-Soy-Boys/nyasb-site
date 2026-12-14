@@ -7,14 +7,14 @@ const posts = await getPublishedPosts();
 
 <BaseLayout
   title="Weekly Devlog"
-  description="Week-to-week engineering notes from Spencer Rhodes and Sam Richards on apps, games, and tooling built at NYASB."
+  description="Week-to-week engineering notes from Spencer Rhodes and Sam Richards on products, games, and tools built at NYASB."
   currentPath="/blog/"
 >
   <section class="section container page-intro">
-    <span class="eyebrow">Lab Notebook · Weekly Dispatches</span>
-    <h1 class="page-title">Weekly Devlog</h1>
+    <span class="eyebrow">Weekly Devlog</span>
+    <h1 class="page-title">What we’re building week to week.</h1>
     <p class="page-lead">
-      What we shipped, broke, playtested, and learned week to week. Subscribe via <a href="/rss.xml" class="inline-link">RSS</a>.
+      Short notes on what we shipped, playtested, and learned across our apps and games. Subscribe via <a href="/rss.xml" class="inline-link">RSS</a>.
     </p>
 
     <div class="filter-bar" role="group" aria-label="Filter posts by author">
@@ -62,11 +62,12 @@ const posts = await getPublishedPosts();
 
 <style>
   .page-intro {
-    padding-top: clamp(2.4rem, 5vw, 3.75rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
   .inline-link {
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -80,26 +81,27 @@ const posts = await getPublishedPosts();
 
   .filter-btn {
     appearance: none;
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
-    padding: 0.4rem 0.75rem;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--bg-elevated);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: #ffffff;
     color: var(--ink-secondary);
     cursor: pointer;
     transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
   }
 
   .filter-btn:hover {
-    border-color: var(--border-strong);
+    border-color: var(--ink);
     color: var(--ink);
   }
 
   .filter-btn[aria-pressed='true'] {
-    background: var(--accent-soft);
-    border-color: var(--accent);
-    color: var(--accent);
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #ffffff;
   }
 
   .blog-wrap {

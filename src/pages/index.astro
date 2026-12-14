@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BlueprintCanvas from '../components/BlueprintCanvas.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProductShowcase from '../components/ProductShowcase.astro';
 import { STUDIO } from '../data/studio';
 import {
   estimateReadingTime,
@@ -12,64 +11,56 @@ import {
 } from '../utils/content';
 
 const allProjects = await getSortedProjects();
-const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 6);
-const recentPosts = (await getPublishedPosts()).slice(0, 5);
-
-const activeCount = allProjects.filter((p) => p.data.status !== 'archive').length;
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 5);
+const recentPosts = (await getPublishedPosts()).slice(0, 4);
+const iconShowcase = allProjects.filter((p) => p.data.icon);
 ---
 
 <BaseLayout title={STUDIO.shortName} description={STUDIO.tagline} currentPath="/">
   <section class="hero container">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">NYASB · {STUDIO.location} · Est. 2024</span>
-        <h1 class="display-title">{STUDIO.heroTitle}</h1>
-        <p class="hero-lead">{STUDIO.heroSub}</p>
+    <div class="hero-inner">
+      <span class="eyebrow">NYASB · {STUDIO.location}</span>
+      <h1 class="display-title">
+        Consumer apps, games, and developer tools <em>built from scratch.</em>
+      </h1>
+      <p class="hero-lead">{STUDIO.heroSub}</p>
 
-        <div class="hero-actions">
-          <a href="/projects/" class="btn btn-primary">Explore {allProjects.length} projects →</a>
-          <a href="/blog/" class="btn">Weekly devlog</a>
-          <a href="/about/" class="btn">Meet the founders</a>
-        </div>
-
-        <dl class="telemetry">
-          <div>
-            <dt>Cataloged</dt>
-            <dd>{String(allProjects.length).padStart(2, '0')} builds</dd>
-          </div>
-          <div>
-            <dt>Active / Shipping</dt>
-            <dd>{String(activeCount).padStart(2, '0')} projects</dd>
-          </div>
-          <div>
-            <dt>Founders</dt>
-            <dd>Spencer &amp; Sam</dd>
-          </div>
-        </dl>
+      <div class="hero-actions">
+        <a href="/projects/" class="btn btn-primary">Explore all {allProjects.length} products →</a>
+        <a href="/blog/" class="btn">Weekly devlog</a>
+        <a href="/contact-us/" class="btn">Get in touch</a>
       </div>
 
-      <div class="hero-art">
-        <BlueprintCanvas initialMode="terrain" />
+      <div class="app-dock" aria-label="Featured products quick jump">
+        {iconShowcase.map((p) => (
+          <a href={`/projects/${p.id}/`} class="dock-item">
+            <img src={p.data.icon} alt={`${p.data.title} app icon`} width="40" height="40" />
+            <div>
+              <strong>{p.data.title}</strong>
+              <span>{p.data.year}</span>
+            </div>
+          </a>
+        ))}
       </div>
     </div>
   </section>
 
   <section class="section container">
     <div class="section-heading">
-      <h2><span class="section-num">01 //</span> Selected Builds</h2>
-      <a href="/projects/" class="section-link">Full catalog ({allProjects.length}) →</a>
+      <h2>Product Roundup</h2>
+      <a href="/projects/" class="section-link">See all {allProjects.length} products &amp; screenshots →</a>
     </div>
 
-    <div class="projects-grid">
+    <div class="showcase-stack">
       {featuredProjects.map((project) => (
-        <ProjectCard project={project} />
+        <ProductShowcase project={project} showAllScreenshots={false} />
       ))}
     </div>
   </section>
 
   <section class="section container">
     <div class="section-heading">
-      <h2><span class="section-num">02 //</span> Weekly Devlog</h2>
+      <h2>Weekly Devlog</h2>
       <a href="/blog/" class="section-link">All dispatches →</a>
     </div>
 
@@ -94,14 +85,14 @@ const activeCount = allProjects.filter((p) => p.data.status !== 'archive').lengt
         ))}
       </ul>
     ) : (
-      <p class="page-lead">First weekly dispatches are on the drafting table. Subscribe via <a href="/rss.xml">RSS</a>.</p>
+      <p class="page-lead">First weekly dispatches are coming soon. Subscribe via <a href="/rss.xml">RSS</a>.</p>
     )}
   </section>
 
   <section class="section container">
     <div class="section-heading">
-      <h2><span class="section-num">03 //</span> The Co-Founders</h2>
-      <a href="/about/" class="section-link">About NYASB →</a>
+      <h2>Co-founders</h2>
+      <a href="/about/" class="section-link">More about us →</a>
     </div>
 
     <div class="founders-grid">
@@ -112,16 +103,16 @@ const activeCount = allProjects.filter((p) => p.data.status !== 'archive').lengt
               <h3>{founder.name}</h3>
               <p class="founder-role">{founder.role}</p>
             </div>
-            <span class="tag">{founder.handle}</span>
           </div>
           <p class="founder-bio">{founder.bio}</p>
           <div class="founder-links">
+            <a href={founder.links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
             <a href={founder.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
             {founder.links.twitter && (
               <a href={founder.links.twitter} target="_blank" rel="noreferrer">X ↗</a>
             )}
             {founder.links.site && (
-              <a href={founder.links.site} target="_blank" rel="noreferrer">Personal site ↗</a>
+              <a href={founder.links.site} target="_blank" rel="noreferrer">srhodes.net ↗</a>
             )}
           </div>
         </article>
@@ -132,106 +123,123 @@ const activeCount = allProjects.filter((p) => p.data.status !== 'archive').lengt
 
 <style>
   .hero {
-    padding-top: clamp(2.4rem, 5.5vw, 4.5rem);
-    padding-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+    padding-top: clamp(3rem, 7vw, 5.5rem);
+    padding-bottom: clamp(1rem, 2.5vw, 2rem);
   }
 
-  .hero-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.96fr);
-    gap: clamp(2rem, 4.5vw, 3.75rem);
-    align-items: center;
-  }
-
-  .hero-copy {
+  .hero-inner {
+    max-width: 820px;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    align-items: flex-start;
+    gap: 1.35rem;
   }
 
   .hero-lead {
     margin: 0;
-    font-size: 1.04rem;
+    font-size: clamp(1.04rem, 1.6vw, 1.18rem);
     line-height: 1.72;
     color: var(--ink-secondary);
-    max-width: 52ch;
+    max-width: 60ch;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 0.2rem;
+  }
+
+  .app-dock {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    width: 100%;
+  }
+
+  .dock-item {
+    display: inline-flex;
+    align-items: center;
     gap: 0.65rem;
-    margin-top: 0.25rem;
+    padding: 0.5rem 0.9rem 0.5rem 0.55rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
 
-  .telemetry {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-    margin: 0.75rem 0 0;
-    padding-top: 1.15rem;
-    border-top: 1px dashed var(--border);
+  .dock-item:hover {
+    transform: translateY(-2px);
+    background: #ffffff;
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
   }
 
-  .telemetry dt {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
+  .dock-item img {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    object-fit: cover;
+    background: #ffffff;
+    border: 1px solid var(--border);
   }
 
-  .telemetry dd {
-    margin: 0.25rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
+  .dock-item div {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .dock-item strong {
+    font-size: 0.88rem;
     color: var(--ink);
   }
 
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.15rem;
+  .dock-item span {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .showcase-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
   }
 
   .founders-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
+    gap: 1.25rem;
   }
 
   .founder-card {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
-    padding: 1.45rem;
-    background: var(--bg-elevated);
+    gap: 0.95rem;
+    padding: 1.6rem;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
-  .founder-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
   .founder-head h3 {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: 1.3rem;
   }
 
   .founder-role {
-    margin: 0.22rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.73rem;
-    color: var(--accent);
+    margin: 0.2rem 0 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-muted);
   }
 
   .founder-bio {
     margin: 0;
-    font-size: 0.93rem;
+    font-size: 0.96rem;
     line-height: 1.68;
     color: var(--ink-secondary);
   }
@@ -241,35 +249,20 @@ const activeCount = allProjects.filter((p) => p.data.status !== 'archive').lengt
     flex-wrap: wrap;
     gap: 0.95rem;
     margin-top: auto;
-    padding-top: 0.75rem;
-    border-top: 1px dashed var(--border);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-muted);
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .founder-links a:hover {
-    color: var(--accent);
+    color: #2563eb;
   }
 
-  @media (max-width: 980px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-    }
-
-    .projects-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 680px) {
-    .projects-grid,
+  @media (max-width: 760px) {
     .founders-grid {
       grid-template-columns: 1fr;
-    }
-
-    .telemetry {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

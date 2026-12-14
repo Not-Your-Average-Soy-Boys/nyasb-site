@@ -5,12 +5,11 @@ export interface Founder {
   role: string;
   location: string;
   bio: string;
-  focus: string[];
   links: {
+    linkedin: string;
     github: string;
     twitter?: string;
     site?: string;
-    linkedin?: string;
   };
 }
 
@@ -18,12 +17,12 @@ export const STUDIO = {
   shortName: 'NYASB',
   name: 'Not Your Average Soy Boys',
   legalName: 'NYASB LLC',
-  tagline: 'Two engineers in Boston building apps, multiplayer games, and weird tools — and writing down what actually happened along the way.',
-  heroTitle: 'A software & game studio run on curiosity and late-night commits.',
+  tagline:
+    'Spencer Rhodes and Sam Richards — building consumer apps, multiplayer games, and developer tools in Boston.',
+  heroTitle: 'Consumer apps, games, and developer tools built from scratch.',
   heroSub:
-    'We are Spencer Rhodes and Sam Richards. Most of what we build lives in our GitHub organization: iOS apps, Unreal and Unity multiplayer prototypes, AI workflows, and developer tools we actually use every day.',
+    'We are Spencer Rhodes and Sam Richards. We design, engineer, and ship software together in Boston — from App Store products and AI workflows to multiplayer games — and share what we build along the way.',
   location: 'Boston, MA',
-  coords: '42.3601°N 71.0589°W',
   email: 'nyasb.devs@gmail.com',
   githubOrg: 'https://github.com/Not-Your-Average-Soy-Boys',
   siteUrl: 'https://www.nyasb.com',
@@ -37,26 +36,25 @@ export const STUDIO = {
       id: 'spencer',
       name: 'Spencer Rhodes',
       handle: '@spenc-r',
-      role: 'Co-founder · Systems, AI Tooling & Graphics',
+      role: 'Co-founder',
       location: 'Boston, MA',
-      bio: 'Software engineer focused on distributed systems, agent workflows, mobile apps, and procedural graphics. Previously AWS data plane, founding engineer at Umax, and systems research at Northeastern.',
-      focus: ['Distributed Systems', 'Swift & iOS', 'AI Agents', 'Shaders & Graphics'],
+      bio: 'Software engineer in Boston at AdeptID. Previously worked on the data plane for AWS Resource Explorer, helped take Umax from zero to 8M iOS downloads as founding engineer, and researched learned indexes at Northeastern.',
       links: {
+        linkedin: 'https://www.linkedin.com/in/williamsrhodes/',
         github: 'https://github.com/spenc-r',
         twitter: 'https://x.com/spencer5r',
         site: 'https://www.srhodes.net',
-        linkedin: 'https://www.linkedin.com/in/williamsrhodes/',
       },
     },
     {
       id: 'sam',
       name: 'Sam Richards',
       handle: '@SamORichards',
-      role: 'Co-founder · Product, Games & Full-Stack',
+      role: 'Co-founder',
       location: 'Boston, MA',
-      bio: 'Engineer and builder obsessing over crisp product craft, multiplayer game feel, full-stack Cloudflare infrastructure, and shipping ambitious side projects from prototype to App Store.',
-      focus: ['Product Engineering', 'Unity & Unreal', 'Cloudflare Workers', 'iOS & Flutter'],
+      bio: 'Software engineer in Boston at AdeptID and Northeastern CS & Physics alumnus. Focused on turning rough ideas into polished iOS apps, full-stack web products, and multiplayer games.',
       links: {
+        linkedin: 'https://www.linkedin.com/in/sam-o-richards/',
         github: 'https://github.com/SamORichards',
         twitter: 'https://x.com/Sam_O_Richards',
       },

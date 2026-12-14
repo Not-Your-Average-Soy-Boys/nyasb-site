@@ -19,10 +19,10 @@ import { STUDIO } from '../data/studio';
     <label for="cf-topic">Topic</label>
     <select id="cf-topic" name="topic">
       <option value="General / Say hi">General / Say hi</option>
+      <option value="Investor / Partnership inquiry">Investor / Partnership inquiry</option>
       <option value="Cadence support">Cadence support</option>
       <option value="Delete my Cadence account">Delete my Cadence account</option>
       <option value="App / Game feedback">App / Game feedback</option>
-      <option value="Collaboration / Press">Collaboration / Press</option>
     </select>
   </div>
 
@@ -58,10 +58,11 @@ import { STUDIO } from '../data/studio';
     display: flex;
     flex-direction: column;
     gap: 1.05rem;
-    padding: clamp(1.25rem, 3vw, 1.85rem);
-    background: var(--bg-elevated);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    background: #ffffff;
     border: 1px solid var(--border);
     border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
   }
 
   .form-row {
@@ -77,15 +78,13 @@ import { STUDIO } from '../data/studio';
   }
 
   .field label {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--ink-secondary);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
   }
 
   .req {
-    color: var(--amber);
+    color: #dc2626;
   }
 
   .field input,
@@ -95,19 +94,20 @@ import { STUDIO } from '../data/studio';
     font-family: var(--font-sans);
     font-size: 0.95rem;
     color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 0.68rem 0.85rem;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
 
   .field input:focus,
   .field select:focus,
   .field textarea:focus {
     outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: #ffffff;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
   }
 
   .field textarea {
@@ -132,13 +132,13 @@ import { STUDIO } from '../data/studio';
   }
 
   .form-alt {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.84rem;
     color: var(--ink-muted);
   }
 
   .form-alt a {
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -146,16 +146,16 @@ import { STUDIO } from '../data/studio';
   .form-status {
     margin: 0;
     min-height: 1.3em;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.86rem;
+    font-weight: 500;
   }
 
   .form-status[data-state='ok'] {
-    color: var(--accent);
+    color: #15803d;
   }
 
   .form-status[data-state='err'] {
-    color: var(--amber);
+    color: #b91c1c;
   }
 
   @media (max-width: 640px) {

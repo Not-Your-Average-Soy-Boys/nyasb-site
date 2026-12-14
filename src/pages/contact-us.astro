@@ -7,15 +7,16 @@ import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
 
 <BaseLayout
   title="Contact Us"
-  description="Contact NYASB for studio inquiries, app feedback, Cadence support, or account deletion requests."
+  description="Contact NYASB for investor inquiries, product feedback, Cadence support, or account deletion requests."
   currentPath="/contact-us/"
 >
   <section class="section container page-intro">
     <span class="eyebrow">Contact &amp; Support</span>
     <h1 class="page-title">Contact Us</h1>
     <p class="page-lead">
-      Reach Spencer &amp; Sam for collaborations, playtest feedback, or product support. Email
-      <a href={`mailto:${STUDIO.email}`} class="inline-link">{STUDIO.email}</a> directly or use the form below.
+      Reach Spencer &amp; Sam directly for investor or partnership conversations, product feedback,
+      or app support. Email <a href={`mailto:${STUDIO.email}`} class="inline-link">{STUDIO.email}</a>
+      or use the form below.
     </p>
   </section>
 
@@ -52,11 +53,12 @@ import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
 
 <style>
   .page-intro {
-    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+    padding-top: clamp(2.5rem, 5vw, 3.75rem);
   }
 
   .inline-link {
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
@@ -80,19 +82,19 @@ import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
   }
 
   .info-card {
-    padding: 1.25rem 1.4rem;
-    background: var(--bg-elevated);
+    padding: 1.35rem 1.5rem;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
   .info-card h2 {
     margin: 0 0 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--ink-muted);
   }
 
   .info-card ul {
@@ -101,9 +103,8 @@ import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    gap: 0.65rem;
+    font-size: 0.88rem;
   }
 
   .info-card li {
@@ -114,7 +115,8 @@ import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
   }
 
   .info-card a {
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 3px;
   }

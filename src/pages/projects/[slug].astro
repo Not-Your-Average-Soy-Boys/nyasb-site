@@ -22,6 +22,31 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const allPosts = await getPublishedPosts();
 const relatedPosts = allPosts.filter((post) => post.data.projects.includes(project.id));
+
+const t = project.data.theme ?? {
+  surface: '#F6F7F9',
+  surfaceAlt: '#ECEFF3',
+  ink: '#111827',
+  inkMuted: '#4B5563',
+  accent: '#111827',
+  accentInk: '#FFFFFF',
+  border: 'rgba(17, 24, 39, 0.1)',
+  dark: false,
+  serifTitle: false,
+};
+
+const styleVars = [
+  `--p-surface: ${t.surface}`,
+  `--p-surface-alt: ${t.surfaceAlt || t.surface}`,
+  `--p-ink: ${t.ink}`,
+  `--p-muted: ${t.inkMuted}`,
+  `--p-accent: ${t.accent}`,
+  `--p-accent-ink: ${t.accentInk}`,
+  `--p-border: ${t.border}`,
+].join('; ');
+
+const shots = project.data.screenshots;
+const allPhones = shots.length > 0 && shots.every((s) => s.kind === 'phone');
 ---
 
 <BaseLayout
@@ -30,32 +55,54 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
   currentPath={`/projects/${project.id}/`}
 >
   <article class="container dossier">
-    <a href="/projects/" class="back-link">← All projects</a>
+    <a href="/projects/" class="back-link">← All products</a>
 
-    <header class="dossier-head">
-      <div class="dossier-meta">
-        <span class="tag">{project.data.catalogId}</span>
-        <span class="tag">{CATEGORY_LABELS[project.data.category]}</span>
-        <span class={`status-pill status-${project.data.status}`}>{STATUS_LABELS[project.data.status]}</span>
-        <span class="dossier-year">{project.data.year}</span>
+    <header class={`dossier-hero ${t.serifTitle ? 'serif-title' : ''}`} style={styleVars}>
+      <div class="hero-top">
+        {project.data.icon && (
+          <img src={project.data.icon} alt={`${project.data.title} icon`} class="hero-icon" width="64" height="64" />
+        )}
+        <div class="dossier-meta">
+          <span class="meta-cat">{CATEGORY_LABELS[project.data.category]} · {project.data.year}</span>
+          <span class={`status-pill status-${project.data.status}`}>{STATUS_LABELS[project.data.status]}</span>
+        </div>
       </div>
 
-      <h1 class="page-title">{project.data.title}</h1>
-      <p class="page-lead">{project.data.tagline}</p>
+      <h1 class="hero-title">{project.data.title}</h1>
+      <p class="hero-tagline">{project.data.tagline}</p>
 
       <div class="dossier-actions">
         {project.data.url && (
-          <a href={project.data.url} class="btn btn-primary" target="_blank" rel="noreferrer">
-            Visit live site ↗
+          <a href={project.data.url} class="hero-btn hero-btn-accent" target="_blank" rel="noreferrer">
+            Visit {new URL(project.data.url).hostname.replace(/^www\./, '')} ↗
           </a>
         )}
         {project.data.repoUrl && (
-          <a href={project.data.repoUrl} class="btn" target="_blank" rel="noreferrer">
+          <a href={project.data.repoUrl} class="hero-btn" target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
         )}
-        <a href="/contact-us/" class="btn">Feedback / Support</a>
+        <a href="/contact-us/" class="hero-btn">Contact / Support</a>
       </div>
+
+      {shots.length > 0 && (
+        <div class={`hero-gallery ${allPhones ? 'gallery-phones' : 'gallery-mixed'}`}>
+          {shots.map((shot) => (
+            <figure class={`shot-card shot-${shot.kind}`}>
+              <button
+                type="button"
+                class="shot-btn"
+                data-lightbox-src={shot.src}
+                data-lightbox-alt={shot.alt}
+                data-lightbox-caption={`${project.data.title} — ${shot.caption || shot.alt}`}
+              >
+                <img src={shot.src} alt={shot.alt} decoding="async" />
+              </button>
+              {shot.caption && <figcaption>{shot.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      )}
     </header>
 
     <div class="dossier-layout">
@@ -65,7 +112,7 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
 
       <aside class="dossier-sidebar">
         <div class="spec-panel">
-          <h2>Stack</h2>
+          <h2>Tech Stack</h2>
           <div class="spec-tags">
             {project.data.stack.map((tech) => (
               <span class="tag">{tech}</span>
@@ -75,7 +122,7 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
 
         {project.data.highlights.length > 0 && (
           <div class="spec-panel">
-            <h2>Key Notes</h2>
+            <h2>Highlights</h2>
             <ul class="highlight-list">
               {project.data.highlights.map((item) => (
                 <li>{item}</li>
@@ -89,7 +136,7 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
     {relatedPosts.length > 0 && (
       <section class="section">
         <div class="section-heading">
-          <h2><span class="section-num">LOG //</span> Related Devlog Dispatches</h2>
+          <h2>Related Devlog Dispatches</h2>
           <a href="/blog/" class="section-link">All dispatches →</a>
         </div>
 
@@ -123,47 +170,166 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
 
   .back-link {
     display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.86rem;
+    font-weight: 600;
     color: var(--ink-muted);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.35rem;
   }
 
   .back-link:hover {
-    color: var(--accent);
+    color: var(--ink);
   }
 
-  .dossier-head {
-    padding-bottom: 1.85rem;
-    border-bottom: 1px solid var(--border);
+  .dossier-hero {
+    background: linear-gradient(155deg, var(--p-surface) 0%, var(--p-surface-alt) 100%);
+    color: var(--p-ink);
+    border: 1px solid var(--p-border);
+    border-radius: 26px;
+    padding: clamp(1.5rem, 3.5vw, 2.75rem);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .hero-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    object-fit: cover;
+    background: #ffffff;
+    border: 1px solid var(--p-border);
+    box-shadow: 0 10px 24px -12px rgba(17, 24, 39, 0.22);
   }
 
   .dossier-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.55rem;
   }
 
-  .dossier-year {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-muted);
-    margin-left: 0.25rem;
+  .meta-cat {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--p-muted);
+  }
+
+  .hero-title {
+    margin: 1rem 0 0;
+    font-size: clamp(2rem, 4.2vw, 3.2rem);
+    line-height: 1.06;
+    color: var(--p-ink);
+  }
+
+  .serif-title .hero-title {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 4.8vw, 3.8rem);
+  }
+
+  .hero-tagline {
+    margin: 0.85rem 0 0;
+    max-width: 64ch;
+    font-size: 1.08rem;
+    line-height: 1.68;
+    color: var(--p-muted);
   }
 
   .dossier-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
-    margin-top: 1.4rem;
+    margin-top: 1.5rem;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--p-border);
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--p-ink);
+  }
+
+  .hero-btn:hover {
+    background: #ffffff;
+    border-color: var(--p-ink);
+  }
+
+  .hero-btn-accent {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    color: var(--p-accent-ink);
+  }
+
+  .hero-btn-accent:hover {
+    background: var(--p-accent);
+    border-color: var(--p-accent);
+    color: var(--p-accent-ink);
+    filter: brightness(1.08);
+  }
+
+  .hero-gallery {
+    display: grid;
+    gap: 1.1rem;
+    margin-top: 2rem;
+  }
+
+  .hero-gallery.gallery-phones {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .hero-gallery.gallery-mixed {
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  }
+
+  .shot-card {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .shot-btn {
+    appearance: none;
+    padding: 0;
+    width: 100%;
+    border: 1px solid var(--p-border);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 18px 40px -24px rgba(17, 24, 39, 0.28);
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+  }
+
+  .shot-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  .shot-phone .shot-btn {
+    border-radius: 22px;
+    border-width: 3px;
+    border-color: rgba(17, 24, 39, 0.14);
+  }
+
+  .shot-card figcaption {
+    font-size: 0.8rem;
+    color: var(--p-muted);
   }
 
   .dossier-layout {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
     gap: clamp(1.75rem, 4vw, 3.25rem);
-    margin-top: 2rem;
+    margin-top: 2.5rem;
     align-items: start;
   }
 
@@ -174,19 +340,19 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
   }
 
   .spec-panel {
-    padding: 1.25rem;
-    background: var(--bg-elevated);
+    padding: 1.35rem;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
-    border-radius: var(--radius);
+    border-radius: var(--radius-md);
   }
 
   .spec-panel h2 {
     margin: 0 0 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.1em;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--accent);
+    color: var(--ink-muted);
   }
 
   .spec-tags {
@@ -201,7 +367,7 @@ const relatedPosts = allPosts.filter((post) => post.data.projects.includes(proje
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     color: var(--ink-secondary);
   }
 

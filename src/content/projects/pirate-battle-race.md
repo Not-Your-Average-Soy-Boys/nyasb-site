@@ -1,14 +1,23 @@
 ---
-catalogId: "PRJ-05"
+catalogId: "06"
 title: "Pirate Battle Race"
 tagline: "Chaotic multiplayer ship racing, boarding, treasure runs, and shrinking-ring survival built in Unity."
 category: "game"
 status: "playtest"
 featured: true
-order: 5
+order: 6
 year: "2026"
 stack: ["Unity", "C#", "Custom Relay", "Windows / iOS"]
-accent: "amber"
+theme:
+  surface: "#EEF7FD"
+  surfaceAlt: "#DCEFFB"
+  ink: "#0C3554"
+  inkMuted: "#3E627D"
+  accent: "#0284C7"
+  accentInk: "#FFFFFF"
+  border: "rgba(2, 132, 199, 0.2)"
+  dark: false
+  serifTitle: false
 highlights:
   - "Sail solo or crew up together on the same ship across five Island Cup courses"
   - "Six modes: Race, Grand Prix, Last Ship Afloat, Treasure Run, Time Trial, and Chaos"

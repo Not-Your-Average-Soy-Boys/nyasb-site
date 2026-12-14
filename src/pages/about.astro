@@ -5,22 +5,22 @@ import { STUDIO } from '../data/studio';
 
 <BaseLayout
   title="About"
-  description="Meet Spencer Rhodes and Sam Richards — the two Boston engineers behind NYASB."
+  description="Meet Spencer Rhodes and Sam Richards — the co-founders behind NYASB."
   currentPath="/about/"
 >
   <section class="section container page-intro">
-    <span class="eyebrow">Studio · {STUDIO.location}</span>
-    <h1 class="page-title">Two engineers having a lot of fun building software together.</h1>
+    <span class="eyebrow">About · {STUDIO.location}</span>
+    <h1 class="page-title">Two co-founders who love shipping software together.</h1>
     <p class="page-lead">
       <strong>NYASB</strong> ({STUDIO.name}) started in early 2024 as a shared GitHub organization
-      for weekend apps and quickly snowballed into an indie lab shipping iOS and desktop software,
-      multiplayer game prototypes, and custom AI developer tooling.
+      for weekend apps and grew into our indie product studio — shipping consumer iOS &amp; desktop
+      apps, multiplayer games, and developer tooling from Boston.
     </p>
   </section>
 
   <section class="section container">
     <div class="section-heading">
-      <h2><span class="section-num">01 //</span> Co-Founders</h2>
+      <h2>Co-founders</h2>
     </div>
 
     <div class="founders">
@@ -31,27 +31,18 @@ import { STUDIO } from '../data/studio';
               <h3>{founder.name}</h3>
               <p class="founder-role">{founder.role}</p>
             </div>
-            <span class="tag">{founder.handle}</span>
           </div>
 
           <p class="founder-bio">{founder.bio}</p>
 
-          <div class="focus-tags">
-            {founder.focus.map((item) => (
-              <span class="tag">{item}</span>
-            ))}
-          </div>
-
           <div class="founder-links">
+            <a href={founder.links.linkedin} class="btn btn-primary" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             <a href={founder.links.github} class="btn" target="_blank" rel="noreferrer">GitHub ↗</a>
             {founder.links.twitter && (
               <a href={founder.links.twitter} class="btn" target="_blank" rel="noreferrer">X ↗</a>
             )}
             {founder.links.site && (
               <a href={founder.links.site} class="btn" target="_blank" rel="noreferrer">srhodes.net ↗</a>
-            )}
-            {founder.links.linkedin && (
-              <a href={founder.links.linkedin} class="btn" target="_blank" rel="noreferrer">LinkedIn ↗</a>
             )}
           </div>
         </article>
@@ -61,34 +52,30 @@ import { STUDIO } from '../data/studio';
 
   <section class="section container">
     <div class="section-heading">
-      <h2><span class="section-num">02 //</span> How We Build</h2>
+      <h2>How We Build</h2>
     </div>
 
     <div class="principles-grid">
       <div class="principle-card">
-        <span class="section-num">P-01</span>
-        <h3>Ship real artifacts</h3>
+        <h3>Ship real products</h3>
         <p>
-          Ideas are cheap; a TestFlight build, playable Windows ZIP, or live URL teaches you more
-          in an afternoon than a month of slide decks.
+          We optimize for getting working software into real people’s hands quickly — TestFlight
+          builds, App Store launches, and playable multiplayer builds over long slide decks.
         </p>
       </div>
 
       <div class="principle-card">
-        <span class="section-num">P-02</span>
-        <h3>Prefer boring, fast primitives</h3>
+        <h3>Lean, reliable primitives</h3>
         <p>
-          Native SwiftUI for iOS, Cloudflare Workers + D1 for lean backends, Unity/Unreal for games,
-          and self-hosted observability so two people can maintain a dozen projects without burn.
+          Native SwiftUI on iOS, Cloudflare Workers &amp; D1 for lean APIs, Unity and Unreal for
+          games, and shared observability so two founders can operate many products cleanly.
         </p>
       </div>
 
       <div class="principle-card">
-        <span class="section-num">P-03</span>
-        <h3>Document the journey</h3>
+        <h3>Build in the open</h3>
         <p>
-          Our weekly devlog captures what actually worked, what blew up during playtests, and the
-          internal tooling we invent along the way.
+          Our weekly devlog tracks what we shipped, what worked, and what we learned along the way.
         </p>
       </div>
     </div>
@@ -96,8 +83,8 @@ import { STUDIO } from '../data/studio';
 
   <section class="section container cta-band">
     <div>
-      <h2>Want to chat or try an upcoming playtest?</h2>
-      <p>Drop us a note anytime — we read every message.</p>
+      <h2>Interested in what we’re building?</h2>
+      <p>We’d love to connect — reach out anytime.</p>
     </div>
     <a href="/contact-us/" class="btn btn-primary">Contact NYASB →</a>
   </section>
@@ -105,7 +92,7 @@ import { STUDIO } from '../data/studio';
 
 <style>
   .page-intro {
-    padding-top: clamp(2.4rem, 5vw, 3.75rem);
+    padding-top: clamp(2.5rem, 5vw, 4rem);
   }
 
   .founders {
@@ -118,29 +105,22 @@ import { STUDIO } from '../data/studio';
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    padding: 1.6rem;
-    background: var(--bg-elevated);
+    padding: 1.75rem;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
-  .founder-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.75rem;
-  }
-
   .founder-top h3 {
     margin: 0;
-    font-size: 1.38rem;
+    font-size: 1.4rem;
   }
 
   .founder-role {
     margin: 0.25rem 0 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-muted);
   }
 
   .founder-bio {
@@ -149,17 +129,13 @@ import { STUDIO } from '../data/studio';
     line-height: 1.7;
   }
 
-  .focus-tags,
   .founder-links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.45rem;
-  }
-
-  .founder-links {
+    gap: 0.55rem;
     margin-top: auto;
-    padding-top: 0.85rem;
-    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
   }
 
   .principles-grid {
@@ -169,20 +145,20 @@ import { STUDIO } from '../data/studio';
   }
 
   .principle-card {
-    padding: 1.4rem;
-    background: var(--bg-elevated);
+    padding: 1.5rem;
+    background: var(--bg-subtle);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
   .principle-card h3 {
-    margin: 0.55rem 0 0.45rem;
+    margin: 0 0 0.5rem;
     font-size: 1.15rem;
   }
 
   .principle-card p {
     margin: 0;
-    font-size: 0.93rem;
+    font-size: 0.95rem;
     color: var(--ink-secondary);
     line-height: 1.65;
   }
@@ -193,15 +169,15 @@ import { STUDIO } from '../data/studio';
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1.65rem;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-strong);
+    padding: 1.85rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
   .cta-band h2 {
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.35rem;
   }
 
   .cta-band p {

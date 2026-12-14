@@ -44,7 +44,7 @@ const linkedProjects = allProjects.filter((p) => post.data.projects.includes(p.i
 
       {linkedProjects.length > 0 && (
         <div class="linked-projects">
-          <span class="linked-label">Projects mentioned:</span>
+          <span class="linked-label">Products mentioned:</span>
           {linkedProjects.map((p) => (
             <a href={`/projects/${p.id}/`} class="tag project-chip">{p.data.title} →</a>
           ))}
@@ -65,14 +65,14 @@ const linkedProjects = allProjects.filter((p) => post.data.projects.includes(p.i
 
   .back-link {
     display: inline-block;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
+    font-size: 0.86rem;
+    font-weight: 600;
     color: var(--ink-muted);
     margin-bottom: 1.5rem;
   }
 
   .back-link:hover {
-    color: var(--accent);
+    color: var(--ink);
   }
 
   .post-header {
@@ -86,8 +86,7 @@ const linkedProjects = allProjects.filter((p) => post.data.projects.includes(p.i
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.84rem;
     color: var(--ink-muted);
   }
 
@@ -100,14 +99,15 @@ const linkedProjects = allProjects.filter((p) => post.data.projects.includes(p.i
   }
 
   .linked-label {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font-size: 0.82rem;
     color: var(--ink-muted);
   }
 
   .project-chip {
+    background: #ffffff;
     border-color: var(--border-strong);
-    color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .post-body {
