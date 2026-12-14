@@ -17,6 +17,7 @@ const {
   stack,
   url,
   icon,
+  cover,
   screenshots,
   highlights,
   theme,
@@ -34,7 +35,8 @@ const t = theme ?? {
   serifTitle: false,
 };
 
-const visibleShots = showAllScreenshots ? screenshots : screenshots.slice(0, 3);
+// With cover art, the home roundup shows only the cover; the projects page adds the screenshots below it.
+const visibleShots = showAllScreenshots ? screenshots : cover ? [] : screenshots.slice(0, 3);
 const allPhones = visibleShots.length > 0 && visibleShots.every((s) => s.kind === 'phone');
 const hasDesktopAndPhone =
   visibleShots.some((s) => s.kind === 'desktop') && visibleShots.some((s) => s.kind === 'phone');
@@ -97,6 +99,12 @@ const styleVars = [
 
   <p class="sb-tagline">{tagline}</p>
 
+  {cover && (
+    <a href={`/projects/${project.id}/`} class="sb-cover" aria-label={`${title} details`}>
+      <img src={cover} alt={`${title} cover art`} width="2400" height="1200" loading="lazy" decoding="async" />
+    </a>
+  )}
+
   {visibleShots.length > 0 ? (
     <div class={`sb-gallery ${layoutClass}`}>
       {visibleShots.map((shot) => (
@@ -116,7 +124,7 @@ const styleVars = [
       ))}
     </div>
   ) : (
-    highlights.length > 0 && (
+    !cover && highlights.length > 0 && (
       <div class="sb-highlights-grid">
         {highlights.map((h) => (
           <div class="sb-highlight-tile">
@@ -268,6 +276,28 @@ const styleVars = [
     font-size: 1.03rem;
     line-height: 1.65;
     color: var(--p-muted);
+  }
+
+  /* Cover art banner */
+  .sb-cover {
+    display: block;
+    border-radius: 18px;
+    overflow: hidden;
+    aspect-ratio: 2 / 1;
+    background: var(--p-ink);
+    box-shadow: 0 24px 50px -28px rgba(17, 24, 39, 0.45);
+  }
+
+  .sb-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sb-cover:hover img {
+    transform: scale(1.025);
   }
 
   /* Galleries */

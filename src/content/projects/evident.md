@@ -7,6 +7,8 @@ status: "active"
 featured: true
 order: 3
 year: "2026"
+cover: "/showcase/evident/cover-wide.jpg"
+coverTall: "/showcase/evident/cover-tall.jpg"
 stack: ["SwiftUI", "Cloudflare Workers", "D1", "PubMed"]
 url: "https://currentcare.app"
 icon: "/showcase/evident/icon.png"

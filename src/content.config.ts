@@ -35,6 +35,8 @@ const projects = defineCollection({
     url: z.string().url().optional(),
     repoUrl: z.string().url().optional(),
     icon: z.string().optional(),
+    cover: z.string().optional(),
+    coverTall: z.string().optional(),
     screenshots: z.array(screenshotSchema).default([]),
     theme: themeSchema.optional(),
     highlights: z.array(z.string()).default([]),

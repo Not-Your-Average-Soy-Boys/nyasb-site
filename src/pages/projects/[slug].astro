@@ -85,6 +85,17 @@ const allPhones = shots.length > 0 && shots.every((s) => s.kind === 'phone');
         <a href="/contact-us/" class="hero-btn">Contact / Support</a>
       </div>
 
+      {project.data.cover && (
+        <img
+          src={project.data.cover}
+          alt={`${project.data.title} cover art`}
+          class="hero-cover"
+          width="2400"
+          height="1200"
+          decoding="async"
+        />
+      )}
+
       {shots.length > 0 && (
         <div class={`hero-gallery ${allPhones ? 'gallery-phones' : 'gallery-mixed'}`}>
           {shots.map((shot) => (
@@ -192,6 +203,15 @@ const allPhones = shots.length > 0 && shots.every((s) => s.kind === 'phone');
     display: flex;
     align-items: center;
     gap: 1rem;
+  }
+
+  .hero-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 1.75rem;
+    border-radius: 18px;
+    box-shadow: 0 24px 50px -28px rgba(17, 24, 39, 0.45);
   }
 
   .hero-icon {

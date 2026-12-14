@@ -7,6 +7,8 @@ status: "shipping"
 featured: true
 order: 4
 year: "2026"
+cover: "/showcase/cliptailor/cover-wide.jpg"
+coverTall: "/showcase/cliptailor/cover-tall.jpg"
 stack: ["SwiftUI", "AVFoundation", "Cloudflare Workers", "D1"]
 url: "https://cliptailor.app"
 icon: "/showcase/cliptailor/icon.png"

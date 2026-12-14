@@ -7,6 +7,8 @@ status: "shipping"
 featured: true
 order: 1
 year: "2026"
+cover: "/showcase/cadence/cover-wide.jpg"
+coverTall: "/showcase/cadence/cover-tall.jpg"
 stack: ["Flutter", "Node.js", "TypeScript", "SQLite", "MCP"]
 url: "https://cadencemeets.com"
 repoUrl: "https://github.com/Not-Your-Average-Soy-Boys/cadence-releases"
