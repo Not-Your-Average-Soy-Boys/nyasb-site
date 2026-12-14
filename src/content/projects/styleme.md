@@ -7,6 +7,7 @@ status: "archive"
 featured: false
 order: 13
 year: "2024"
+cover: "/showcase/styleme/cover-wide.jpg"
 stack: ["Flutter", "Dart", "Python"]
 accent: "emerald"
 highlights:

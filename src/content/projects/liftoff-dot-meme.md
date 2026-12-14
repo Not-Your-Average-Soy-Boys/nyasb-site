@@ -7,6 +7,7 @@ status: "archive"
 featured: false
 order: 10
 year: "2025"
+cover: "/showcase/liftoff-dot-meme/cover-wide.jpg"
 stack: ["Next.js", "TypeScript", "Flutter", "Python", "Smart Contracts"]
 accent: "violet"
 highlights:

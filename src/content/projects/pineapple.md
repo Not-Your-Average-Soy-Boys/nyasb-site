@@ -7,6 +7,7 @@ status: "archive"
 featured: false
 order: 11
 year: "2024"
+cover: "/showcase/pineapple/cover-wide.jpg"
 stack: ["Flutter", "Dart", "Python"]
 accent: "amber"
 highlights:

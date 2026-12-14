@@ -7,6 +7,7 @@ status: "archive"
 featured: false
 order: 12
 year: "2024"
+cover: "/showcase/captioncraft/cover-wide.jpg"
 stack: ["Flutter", "Dart", "Python"]
 accent: "cyan"
 highlights:

@@ -7,6 +7,7 @@ status: "experiment"
 featured: false
 order: 9
 year: "2026"
+cover: "/showcase/babelas/cover-wide.jpg"
 stack: ["Flutter", "Dart", "HTML/CSS"]
 accent: "amber"
 highlights:
