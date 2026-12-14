@@ -1,0 +1,136 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { CATEGORY_LABELS, getSortedProjects } from '../../utils/content';
+
+const projects = await getSortedProjects();
+
+const categories = ['all', 'app', 'game', 'tool', 'archive'] as const;
+const counts: Record<string, number> = {
+  all: projects.length,
+  app: projects.filter((p) => p.data.category === 'app').length,
+  game: projects.filter((p) => p.data.category === 'game').length,
+  tool: projects.filter((p) => p.data.category === 'tool').length,
+  archive: projects.filter((p) => p.data.category === 'archive').length,
+};
+---
+
+<BaseLayout
+  title="Projects"
+  description="Curated catalog of apps, multiplayer games, developer tools, and experiments built by Spencer Rhodes and Sam Richards at NYASB."
+  currentPath="/projects/"
+>
+  <section class="section container page-intro">
+    <span class="eyebrow">Catalog · 2024–2026</span>
+    <h1 class="page-title">Things we’ve built together.</h1>
+    <p class="page-lead">
+      A curated shelf from our GitHub organization — spanning shipping iOS &amp; desktop apps,
+      multiplayer game prototypes, agent tooling, and the early experiments that kicked it all off.
+    </p>
+
+    <div class="filter-bar" role="group" aria-label="Filter projects by category">
+      {categories.map((cat) => (
+        <button
+          type="button"
+          class="filter-btn"
+          data-filter={cat}
+          aria-pressed={cat === 'all' ? 'true' : 'false'}
+        >
+          <span>{cat === 'all' ? 'All Builds' : CATEGORY_LABELS[cat]}</span>
+          <span class="filter-count">{counts[cat]}</span>
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="container catalog-wrap">
+    <div class="catalog-grid" id="project-catalog">
+      {projects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    padding-top: clamp(2.4rem, 5vw, 3.75rem);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.75rem;
+  }
+
+  .filter-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    padding: 0.44rem 0.78rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .filter-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .filter-count {
+    font-size: 0.68rem;
+    opacity: 0.75;
+  }
+
+  .catalog-wrap {
+    margin-top: 1.75rem;
+  }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  @media (max-width: 960px) {
+    .catalog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .catalog-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#project-catalog [data-category]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.filter || 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      cards.forEach((card) => {
+        const match = cat === 'all' || card.dataset.category === cat;
+        card.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>

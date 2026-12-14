@@ -1,0 +1,133 @@
+---
+import type { ProjectEntry } from '../utils/content';
+import { CATEGORY_LABELS, STATUS_LABELS } from '../utils/content';
+
+interface Props {
+  project: ProjectEntry;
+}
+
+const { project } = Astro.props;
+const { catalogId, title, tagline, category, status, year, stack, accent } = project.data;
+---
+
+<a
+  href={`/projects/${project.id}/`}
+  class={`project-card accent-${accent}`}
+  data-category={category}
+  data-status={status}
+>
+  <div class="card-top">
+    <span class="card-id">{catalogId} · {CATEGORY_LABELS[category]}</span>
+    <span class={`status-pill status-${status}`}>{STATUS_LABELS[status]}</span>
+  </div>
+
+  <div class="card-body">
+    <h3 class="card-title">{title}</h3>
+    <p class="card-tagline">{tagline}</p>
+  </div>
+
+  <div class="card-footer">
+    <div class="card-stack">
+      {stack.slice(0, 3).map((item) => (
+        <span class="tag">{item}</span>
+      ))}
+    </div>
+    <span class="card-year">{year} →</span>
+  </div>
+</a>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.15rem;
+    padding: 1.35rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0.42;
+    transition: opacity 0.18s ease;
+  }
+
+  .accent-cyan { --card-accent: var(--accent); }
+  .accent-amber { --card-accent: var(--amber); }
+  .accent-violet { --card-accent: var(--violet); }
+  .accent-emerald { --card-accent: var(--emerald); }
+
+  .project-card:hover {
+    border-color: var(--card-accent, var(--border-strong));
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .project-card:hover::before {
+    opacity: 1;
+  }
+
+  .project-card:hover .card-title {
+    color: var(--card-accent, var(--accent));
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .card-id {
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: 1.28rem;
+    font-weight: 700;
+    transition: color 0.16s ease;
+  }
+
+  .card-tagline {
+    margin: 0.45rem 0 0;
+    font-size: 0.92rem;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .card-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .card-year {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+</style>

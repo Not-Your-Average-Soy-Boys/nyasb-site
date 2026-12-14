@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { STUDIO } from '../data/studio';
+import cadenceSupportHtml from '../data/legacy-html/cadence-support.html?raw';
+---
+
+<BaseLayout
+  title="Contact Us"
+  description="Contact NYASB for studio inquiries, app feedback, Cadence support, or account deletion requests."
+  currentPath="/contact-us/"
+>
+  <section class="section container page-intro">
+    <span class="eyebrow">Contact &amp; Support</span>
+    <h1 class="page-title">Contact Us</h1>
+    <p class="page-lead">
+      Reach Spencer &amp; Sam for collaborations, playtest feedback, or product support. Email
+      <a href={`mailto:${STUDIO.email}`} class="inline-link">{STUDIO.email}</a> directly or use the form below.
+    </p>
+  </section>
+
+  <section class="container contact-layout">
+    <div class="contact-main">
+      <ContactForm />
+    </div>
+
+    <aside class="contact-aside">
+      <div class="legal-doc prose support-box">
+        <Fragment set:html={cadenceSupportHtml} />
+      </div>
+
+      <div class="info-card">
+        <h2>Direct Channels</h2>
+        <ul>
+          <li>
+            <span>Email</span>
+            <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>
+          </li>
+          <li>
+            <span>GitHub</span>
+            <a href={STUDIO.githubOrg} target="_blank" rel="noreferrer">Not-Your-Average-Soy-Boys ↗</a>
+          </li>
+          <li>
+            <span>Location</span>
+            <span>{STUDIO.location}</span>
+          </li>
+        </ul>
+      </div>
+    </aside>
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .inline-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: clamp(1.5rem, 3.5vw, 2.5rem);
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .contact-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .support-box :global(h2) {
+    margin-top: 0;
+  }
+
+  .info-card {
+    padding: 1.25rem 1.4rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .info-card h2 {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .info-card ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .info-card li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink-secondary);
+  }
+
+  .info-card a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 880px) {
+    .contact-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

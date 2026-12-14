@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import cadenceTermsHtml from '../data/legacy-html/cadence-terms.html?raw';
+---
+
+<BaseLayout
+  title="Cadence Terms of Service"
+  description="Terms of Service for Cadence by NYASB LLC."
+  currentPath="/cadence-terms/"
+>
+  <section class="section container legal-shell">
+    <span class="eyebrow">Legal · Cadence</span>
+    <div class="legal-doc prose legal-content">
+      <Fragment set:html={cadenceTermsHtml} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-shell {
+    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .legal-content {
+    margin-top: 1.15rem;
+  }
+</style>

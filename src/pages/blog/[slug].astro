@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  estimateReadingTime,
+  formatAuthor,
+  formatDate,
+  getPublishedPosts,
+  getSortedProjects,
+} from '../../utils/content';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const allProjects = await getSortedProjects();
+const linkedProjects = allProjects.filter((p) => post.data.projects.includes(p.id));
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  currentPath={`/blog/${post.id}/`}
+>
+  <article class="container post-shell">
+    <a href="/blog/" class="back-link">← All devlog dispatches</a>
+
+    <header class="post-header">
+      <div class="post-kicker">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        {post.data.week && <span class="tag">{post.data.week}</span>}
+        <span class="tag">{formatAuthor(post.data.author)}</span>
+        <span class="tag">{estimateReadingTime(post.body)}</span>
+      </div>
+
+      <h1 class="page-title">{post.data.title}</h1>
+      <p class="page-lead">{post.data.description}</p>
+
+      {linkedProjects.length > 0 && (
+        <div class="linked-projects">
+          <span class="linked-label">Projects mentioned:</span>
+          {linkedProjects.map((p) => (
+            <a href={`/projects/${p.id}/`} class="tag project-chip">{p.data.title} →</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="prose post-body">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-shell {
+    padding-top: clamp(2rem, 4.5vw, 3.25rem);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .post-header {
+    max-width: var(--prose-w);
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .linked-projects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 1.25rem;
+  }
+
+  .linked-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .project-chip {
+    border-color: var(--border-strong);
+    color: var(--accent);
+  }
+
+  .post-body {
+    margin-top: 2rem;
+  }
+</style>

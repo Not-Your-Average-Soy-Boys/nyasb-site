@@ -1,0 +1,559 @@
+---
+interface Props {
+  initialMode?: 'terrain' | 'phase' | 'lattice';
+}
+
+const { initialMode = 'terrain' } = Astro.props;
+const modeMap = { terrain: 0, phase: 1, lattice: 2 };
+const initialIndex = modeMap[initialMode] ?? 0;
+---
+
+<figure class="bp-frame" data-bp-root data-initial-mode={initialIndex}>
+  <div class="bp-stage">
+    <canvas class="bp-canvas" aria-label="Interactive Darkroom Blueprint WebGL2 artwork"></canvas>
+
+    <div class="bp-hud bp-hud-top" aria-hidden="true">
+      <span class="bp-badge"><span class="bp-dot"></span>WEBGL2 · LIVE</span>
+      <span class="bp-telemetry" data-bp-coords>X:+0.00 Y:+0.00</span>
+    </div>
+
+    <div class="bp-hud bp-hud-bottom" aria-hidden="true">
+      <span class="bp-mode-label" data-bp-label>01 // WIREFRAME TOPOGRAPHY</span>
+      <span class="bp-hint">MOVE POINTER TO STEER</span>
+    </div>
+
+    <span class="bp-corner tl" aria-hidden="true"></span>
+    <span class="bp-corner tr" aria-hidden="true"></span>
+    <span class="bp-corner bl" aria-hidden="true"></span>
+    <span class="bp-corner br" aria-hidden="true"></span>
+  </div>
+
+  <figcaption class="bp-bar">
+    <span class="bp-caption">NYASB ATELIER · PROCEDURAL STUDY</span>
+    <div class="bp-controls" role="group" aria-label="Select blueprint visualization">
+      <button type="button" class="bp-btn" data-mode="0" aria-pressed={initialIndex === 0}>01 Terrain</button>
+      <button type="button" class="bp-btn" data-mode="1" aria-pressed={initialIndex === 1}>02 Phase</button>
+      <button type="button" class="bp-btn" data-mode="2" aria-pressed={initialIndex === 2}>03 Lattice</button>
+    </div>
+  </figcaption>
+</figure>
+
+<style>
+  .bp-frame {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .bp-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3.55;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #07090c;
+    box-shadow: var(--shadow);
+    cursor: crosshair;
+  }
+
+  .bp-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .bp-hud {
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    pointer-events: none;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+  }
+
+  .bp-hud-top {
+    top: 0.8rem;
+  }
+
+  .bp-hud-bottom {
+    bottom: 0.8rem;
+  }
+
+  .bp-badge,
+  .bp-telemetry,
+  .bp-mode-label,
+  .bp-hint {
+    padding: 0.24rem 0.52rem;
+    border-radius: 4px;
+    background: rgba(9, 11, 14, 0.72);
+    border: 1px solid rgba(56, 242, 200, 0.22);
+    color: #d7e4ef;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .bp-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #38f2c8;
+  }
+
+  .bp-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: #38f2c8;
+    box-shadow: 0 0 8px #38f2c8;
+  }
+
+  .bp-hint {
+    color: #ffb020;
+    border-color: rgba(255, 176, 32, 0.28);
+  }
+
+  .bp-corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: rgba(56, 242, 200, 0.55);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .bp-corner.tl { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; }
+  .bp-corner.tr { top: 6px; right: 6px; border-width: 1.5px 1.5px 0 0; }
+  .bp-corner.bl { bottom: 6px; left: 6px; border-width: 0 0 1.5px 1.5px; }
+  .bp-corner.br { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; }
+
+  .bp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .bp-caption {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+  }
+
+  .bp-controls {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  .bp-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    padding: 0.26rem 0.62rem;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .bp-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .bp-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  @media (max-width: 760px) {
+    .bp-stage {
+      aspect-ratio: 16 / 11;
+    }
+    .bp-hint {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const MODE_LABELS = [
+    '01 // WIREFRAME TOPOGRAPHY',
+    '02 // PHASE OSCILLOSCOPE',
+    '03 // ARCHITECTURAL LATTICE',
+  ];
+
+  const VERT = `#version 300 es
+  in vec2 a_pos;
+  out vec2 v_uv;
+  void main() {
+    v_uv = a_pos * 0.5 + 0.5;
+    gl_Position = vec4(a_pos, 0.0, 1.0);
+  }`;
+
+  const FRAG = `#version 300 es
+  precision highp float;
+
+  in vec2 v_uv;
+  out vec4 outColor;
+
+  uniform vec2 u_res;
+  uniform float u_time;
+  uniform vec2 u_mouse;
+  uniform float u_light;
+  uniform int u_mode;
+
+  mat2 rot(float a) {
+    float c = cos(a), s = sin(a);
+    return mat2(c, -s, s, c);
+  }
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(234.34, 435.345));
+    p += dot(p, p + 34.23);
+    return fract(p.x * p.y);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  float terrainHeight(vec2 p, float t) {
+    float h = 0.0;
+    h += 0.52 * sin(p.x * 0.85 + t * 0.4) * cos(p.y * 0.72 - t * 0.35);
+    h += 0.38 * noise(p * 1.15 + vec2(t * 0.15, -t * 0.25));
+    h += 0.18 * noise(p * 2.6 - vec2(t * 0.22, t * 0.18));
+    return h;
+  }
+
+  float sdGyroidBox(vec3 p, float t) {
+    p.xz *= rot(t * 0.32);
+    p.xy *= rot(t * 0.21);
+    vec3 q = abs(p) - vec3(1.12);
+    float box = length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - 0.08;
+    float g = abs(dot(sin(p * 3.4), cos(p.yzx * 3.4))) - 0.26;
+    return max(box, -g * 0.28);
+  }
+
+  void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+    vec2 m = (u_mouse - 0.5) * 2.0;
+    float t = u_time;
+
+    // Darkroom obsidian vs drafting blueprint light palette
+    vec3 bgDark   = vec3(0.032, 0.041, 0.056);
+    vec3 bgLight  = vec3(0.055, 0.085, 0.125);
+    vec3 cyan     = vec3(0.22, 0.95, 0.78);
+    vec3 amber    = vec3(1.0, 0.69, 0.13);
+    vec3 gridCol  = vec3(0.14, 0.36, 0.44);
+
+    vec3 bg = mix(bgDark, bgLight, u_light * 0.6);
+    vec3 col = bg;
+
+    // Subtle background architectural drafting grid
+    vec2 bgGrid = abs(fract(uv * 8.0 - 0.5) - 0.5) / fwidth(uv * 8.0);
+    float bgLine = 1.0 - min(min(bgGrid.x, bgGrid.y), 1.0);
+    col += gridCol * bgLine * 0.16;
+
+    if (u_mode == 0) {
+      // Mode 01: Raymarched perspective wireframe topography
+      vec3 ro = vec3(m.x * 1.4, 1.85 + m.y * 0.45, -3.4 + t * 0.45);
+      vec3 rd = normalize(vec3(uv.x, uv.y - 0.26, 1.35));
+      rd.yz *= rot(-0.18 + m.y * 0.12);
+      rd.xz *= rot(m.x * 0.16);
+
+      float d = 0.0;
+      float hit = 0.0;
+      vec3 hitPos = vec3(0.0);
+
+      for (int i = 0; i < 64; i++) {
+        vec3 p = ro + rd * d;
+        float h = terrainHeight(p.xz * 0.75, t);
+        float dist = p.y - h;
+        if (dist < 0.012) {
+          hit = 1.0;
+          hitPos = p;
+          break;
+        }
+        d += max(dist * 0.55, 0.05);
+        if (d > 20.0) break;
+      }
+
+      if (hit > 0.5) {
+        vec2 gCoord = hitPos.xz * 2.1;
+        vec2 g = abs(fract(gCoord - 0.5) - 0.5) / max(fwidth(gCoord), vec2(0.002));
+        float wire = 1.0 - min(min(g.x, g.y), 1.0);
+
+        float elev = terrainHeight(hitPos.xz * 0.75, t);
+        float contour = 1.0 - smoothstep(0.0, 0.08, abs(fract(elev * 4.5) - 0.5));
+        float fog = exp(-d * 0.125);
+        float peak = smoothstep(0.55, 0.92, elev);
+
+        vec3 wireCol = mix(cyan, amber, peak);
+        col += wireCol * (wire * 1.2 + contour * 0.55) * fog;
+        col += cyan * 0.16 * fog * smoothstep(-0.2, 0.8, elev);
+      }
+
+      // Horizon scan glow & atmospheric sun-reticle in upper sky
+      float horizon = exp(-abs(uv.y - 0.08) * 6.5);
+      col += cyan * horizon * 0.18;
+      vec2 skyPos = uv - vec2(m.x * 0.14, 0.24 + m.y * 0.08);
+      float skyR = length(skyPos);
+      float ringOuter = smoothstep(0.008, 0.0015, abs(skyR - 0.17));
+      float ringInner = smoothstep(0.006, 0.001, abs(skyR - 0.105));
+      float crossH = smoothstep(0.004, 0.001, abs(skyPos.y)) * smoothstep(0.24, 0.18, abs(skyPos.x));
+      float crossV = smoothstep(0.004, 0.001, abs(skyPos.x)) * smoothstep(0.24, 0.18, abs(skyPos.y));
+      col += amber * (ringOuter * 0.45 + crossH * 0.35 + crossV * 0.35);
+      col += cyan * (ringInner * 0.35 + exp(-skyR * 6.0) * 0.16);
+    } else if (u_mode == 1) {
+      // Mode 02: Vector oscilloscope phase-space rings + sweeping radar
+      vec2 p = uv * 1.45;
+      float r = length(p);
+      float ang = atan(p.y, p.x);
+
+      // Polar reticle rings
+      float rings = 1.0 - smoothstep(0.0, 0.012, abs(fract(r * 3.0) - 0.5));
+      col += gridCol * rings * 0.35 * smoothstep(1.3, 0.1, r);
+
+      // Interactive harmonic Lissajous strands
+      float accumCyan = 0.0;
+      float accumAmber = 0.0;
+      for (int i = 0; i < 6; i++) {
+        float fi = float(i);
+        float freqA = 2.0 + fi * 0.5;
+        float freqB = 3.0 + fi * 0.35;
+        float phase = t * (0.55 + fi * 0.09) + m.x * 1.8;
+        float wave = sin(p.x * freqA * 3.0 + phase) * cos(p.y * freqB * 2.6 - t * 0.4 + m.y * 1.6);
+        float dist = abs(wave - (r - 0.58) * 1.35);
+        float line = 0.009 / (dist + 0.008);
+        if (mod(fi, 2.0) < 0.5) {
+          accumCyan += line * 0.18;
+        } else {
+          accumAmber += line * 0.12;
+        }
+      }
+
+      // Sweep beam
+      float sweep = mod(ang - t * 0.9, 6.2831853);
+      float beam = exp(-sweep * 2.2) * smoothstep(1.2, 0.05, r);
+
+      col += cyan * (accumCyan + beam * 0.28);
+      col += amber * accumAmber;
+
+      // Cursor target reticle
+      float md = length(uv - m * 0.42);
+      float target = smoothstep(0.015, 0.003, abs(md - 0.11));
+      col += amber * target * 0.85;
+    } else {
+      // Mode 03: Raymarched gyroid architectural lattice
+      vec3 ro = vec3(m.x * 0.9, m.y * 0.7, 3.35);
+      vec3 rd = normalize(vec3(uv, -1.55));
+      float d = 0.0;
+      float hit = 0.0;
+      vec3 p = vec3(0.0);
+
+      for (int i = 0; i < 72; i++) {
+        p = ro + rd * d;
+        float sd = sdGyroidBox(p, t * 0.7);
+        if (sd < 0.003) {
+          hit = 1.0;
+          break;
+        }
+        d += sd * 0.75;
+        if (d > 10.0) break;
+      }
+
+      if (hit > 0.5) {
+        vec2 e = vec2(0.004, 0.0);
+        vec3 n = normalize(vec3(
+          sdGyroidBox(p + e.xyy, t * 0.7) - sdGyroidBox(p - e.xyy, t * 0.7),
+          sdGyroidBox(p + e.yxy, t * 0.7) - sdGyroidBox(p - e.yxy, t * 0.7),
+          sdGyroidBox(p + e.yyx, t * 0.7) - sdGyroidBox(p - e.yyx, t * 0.7)
+        ));
+        float fresnel = pow(1.0 - max(dot(n, -rd), 0.0), 2.8);
+        float diff = max(dot(n, normalize(vec3(0.6, 0.8, 0.5))), 0.0);
+        float slice = smoothstep(0.92, 0.99, abs(sin(p.y * 14.0 - t * 2.2)));
+
+        col = mix(col, vec3(0.09, 0.16, 0.21), 0.85);
+        col += cyan * (fresnel * 1.15 + diff * 0.28);
+        col += amber * slice * 0.85;
+      } else {
+        float halo = exp(-length(uv) * 2.5);
+        col += cyan * halo * 0.15;
+      }
+    }
+
+    // Subtle scanline & vignette finish
+    float scan = 0.97 + 0.03 * sin(gl_FragCoord.y * 1.5);
+    float vig = smoothstep(1.35, 0.28, length(v_uv - 0.5));
+    col = col * scan * mix(0.76, 1.0, vig);
+
+    outColor = vec4(col, 1.0);
+  }`;
+
+  function compile(gl: WebGL2RenderingContext, type: number, src: string) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+      gl.deleteShader(sh);
+      return null;
+    }
+    return sh;
+  }
+
+  function initBlueprint(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLCanvasElement>('.bp-canvas');
+    if (!canvas) return;
+
+    const gl = canvas.getContext('webgl2', { antialias: true, powerPreference: 'low-power' });
+    if (!gl) return;
+
+    const vs = compile(gl, gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl, gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return;
+
+    const prog = gl.createProgram();
+    if (!prog) return;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error(gl.getProgramInfoLog(prog));
+      return;
+    }
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+
+    const locPos = gl.getAttribLocation(prog, 'a_pos');
+    const locRes = gl.getUniformLocation(prog, 'u_res');
+    const locTime = gl.getUniformLocation(prog, 'u_time');
+    const locMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const locLight = gl.getUniformLocation(prog, 'u_light');
+    const locMode = gl.getUniformLocation(prog, 'u_mode');
+
+    let mode = Number(root.dataset.initialMode || 0);
+    let mouse = { x: 0.54, y: 0.52 };
+    let targetMouse = { x: 0.54, y: 0.52 };
+    let lightTarget = document.documentElement.getAttribute('data-theme') === 'light' ? 1 : 0;
+    let lightCurrent = lightTarget;
+    let visible = true;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const labelEl = root.querySelector<HTMLElement>('[data-bp-label]');
+    const coordsEl = root.querySelector<HTMLElement>('[data-bp-coords]');
+    const buttons = root.querySelectorAll<HTMLButtonElement>('[data-mode]');
+
+    const setMode = (nextMode: number) => {
+      mode = nextMode;
+      if (labelEl) labelEl.textContent = MODE_LABELS[mode] || MODE_LABELS[0];
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.mode) === mode)));
+      if (reducedMotion) renderFrame(3.2);
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => setMode(Number(btn.dataset.mode || 0)));
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      targetMouse.x = (e.clientX - rect.left) / rect.width;
+      targetMouse.y = 1.0 - (e.clientY - rect.top) / rect.height;
+      if (coordsEl) {
+        const cx = ((targetMouse.x - 0.5) * 2).toFixed(2);
+        const cy = ((targetMouse.y - 0.5) * 2).toFixed(2);
+        coordsEl.textContent = `X:${Number(cx) >= 0 ? '+' : ''}${cx} Y:${Number(cy) >= 0 ? '+' : ''}${cy}`;
+      }
+    });
+
+    canvas.addEventListener('pointerleave', () => {
+      targetMouse.x = 0.54;
+      targetMouse.y = 0.52;
+      if (coordsEl) coordsEl.textContent = 'X:+0.00 Y:+0.00';
+    });
+
+    window.addEventListener('theme-change', (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      lightTarget = detail?.theme === 'light' ? 1 : 0;
+      if (reducedMotion) {
+        lightCurrent = lightTarget;
+        renderFrame(3.2);
+      }
+    });
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    };
+
+    const renderFrame = (timeSec: number) => {
+      resize();
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(locPos);
+      gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+      mouse.x += (targetMouse.x - mouse.x) * 0.08;
+      mouse.y += (targetMouse.y - mouse.y) * 0.08;
+      lightCurrent += (lightTarget - lightCurrent) * 0.1;
+
+      gl.uniform2f(locRes, canvas.width, canvas.height);
+      gl.uniform1f(locTime, timeSec);
+      gl.uniform2f(locMouse, mouse.x, mouse.y);
+      gl.uniform1f(locLight, lightCurrent);
+      gl.uniform1i(locMode, mode);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true;
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+
+    const start = performance.now();
+    if (reducedMotion) {
+      renderFrame(3.2);
+    } else {
+      const tick = (now: number) => {
+        if (visible) renderFrame((now - start) / 1000);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bp-root]').forEach(initBlueprint);
+</script>

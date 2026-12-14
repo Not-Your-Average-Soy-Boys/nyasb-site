@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "nyasb-contact",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "account_id": "dde07ac94a04cfb511c1135db187497e",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nyasb-contact-db",
+      "database_id": "2833fffd-25f4-4e86-bff2-122efa675c02",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { estimateReadingTime, formatAuthor, formatDate, getPublishedPosts } from '../../utils/content';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout
+  title="Weekly Devlog"
+  description="Week-to-week engineering notes from Spencer Rhodes and Sam Richards on apps, games, and tooling built at NYASB."
+  currentPath="/blog/"
+>
+  <section class="section container page-intro">
+    <span class="eyebrow">Lab Notebook · Weekly Dispatches</span>
+    <h1 class="page-title">Weekly Devlog</h1>
+    <p class="page-lead">
+      What we shipped, broke, playtested, and learned week to week. Subscribe via <a href="/rss.xml" class="inline-link">RSS</a>.
+    </p>
+
+    <div class="filter-bar" role="group" aria-label="Filter posts by author">
+      <button type="button" class="filter-btn" data-author-filter="all" aria-pressed="true">All</button>
+      <button type="button" class="filter-btn" data-author-filter="both" aria-pressed="false">Spencer &amp; Sam</button>
+      <button type="button" class="filter-btn" data-author-filter="spencer" aria-pressed="false">Spencer</button>
+      <button type="button" class="filter-btn" data-author-filter="sam" aria-pressed="false">Sam</button>
+    </div>
+  </section>
+
+  <section class="container blog-wrap">
+    {posts.length > 0 ? (
+      <ul class="post-list" id="devlog-list">
+        {posts.map((post) => (
+          <li class="post-row" data-author={post.data.author}>
+            <a href={`/blog/${post.id}/`}>
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <div>
+                <h2 class="post-title">{post.data.title}</h2>
+                <p class="post-desc">{post.data.description}</p>
+                {post.data.tags.length > 0 && (
+                  <div class="row-tags">
+                    {post.data.week && <span class="tag">{post.data.week}</span>}
+                    {post.data.tags.map((t) => (
+                      <span class="tag">#{t}</span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div class="post-meta-right">
+                <span>{formatAuthor(post.data.author)}</span>
+                <span>{estimateReadingTime(post.body)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="page-lead">No published dispatches yet.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .page-intro {
+    padding-top: clamp(2.4rem, 5vw, 3.75rem);
+  }
+
+  .inline-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1.5rem;
+  }
+
+  .filter-btn {
+    appearance: none;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .filter-btn[aria-pressed='true'] {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .blog-wrap {
+    margin-top: 1.5rem;
+  }
+
+  .row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.65rem;
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-author-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('#devlog-list [data-author]');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.authorFilter || 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      rows.forEach((row) => {
+        const match = target === 'all' || row.dataset.author === target;
+        row.style.display = match ? '' : 'none';
+      });
+    });
+  });
+</script>

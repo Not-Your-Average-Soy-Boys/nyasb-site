@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import connectCadenceHtml from '../data/legacy-html/connect-cadence.html?raw';
+---
+
+<BaseLayout
+  title="Connect Cadence to your AI assistant"
+  description="Guide to connecting Cadence's read-only meeting transcript plugin to ChatGPT, Claude, or Codex."
+  currentPath="/connect-cadence/"
+>
+  <section class="section container legal-shell">
+    <span class="eyebrow">Cadence · Assistant Connector</span>
+    <div class="legal-doc prose legal-content">
+      <Fragment set:html={connectCadenceHtml} />
+
+      <div class="demo-wrap">
+        <h2>Reference-client walkthrough</h2>
+        <video controls preload="metadata" playsinline src="/connect-cadence/demo.mp4">
+          <a href="/connect-cadence/demo.mp4">Download walkthrough video (MP4)</a>
+        </video>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-shell {
+    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .legal-content {
+    margin-top: 1.15rem;
+  }
+
+  .demo-wrap {
+    margin-top: 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .demo-wrap h2 {
+    margin-top: 0;
+  }
+
+  .demo-wrap video {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: #000;
+  }
+</style>

@@ -1,0 +1,275 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlueprintCanvas from '../components/BlueprintCanvas.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { STUDIO } from '../data/studio';
+import {
+  estimateReadingTime,
+  formatAuthor,
+  formatDate,
+  getPublishedPosts,
+  getSortedProjects,
+} from '../utils/content';
+
+const allProjects = await getSortedProjects();
+const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 6);
+const recentPosts = (await getPublishedPosts()).slice(0, 5);
+
+const activeCount = allProjects.filter((p) => p.data.status !== 'archive').length;
+---
+
+<BaseLayout title={STUDIO.shortName} description={STUDIO.tagline} currentPath="/">
+  <section class="hero container">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">NYASB · {STUDIO.location} · Est. 2024</span>
+        <h1 class="display-title">{STUDIO.heroTitle}</h1>
+        <p class="hero-lead">{STUDIO.heroSub}</p>
+
+        <div class="hero-actions">
+          <a href="/projects/" class="btn btn-primary">Explore {allProjects.length} projects →</a>
+          <a href="/blog/" class="btn">Weekly devlog</a>
+          <a href="/about/" class="btn">Meet the founders</a>
+        </div>
+
+        <dl class="telemetry">
+          <div>
+            <dt>Cataloged</dt>
+            <dd>{String(allProjects.length).padStart(2, '0')} builds</dd>
+          </div>
+          <div>
+            <dt>Active / Shipping</dt>
+            <dd>{String(activeCount).padStart(2, '0')} projects</dd>
+          </div>
+          <div>
+            <dt>Founders</dt>
+            <dd>Spencer &amp; Sam</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="hero-art">
+        <BlueprintCanvas initialMode="terrain" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="section-heading">
+      <h2><span class="section-num">01 //</span> Selected Builds</h2>
+      <a href="/projects/" class="section-link">Full catalog ({allProjects.length}) →</a>
+    </div>
+
+    <div class="projects-grid">
+      {featuredProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+
+  <section class="section container">
+    <div class="section-heading">
+      <h2><span class="section-num">02 //</span> Weekly Devlog</h2>
+      <a href="/blog/" class="section-link">All dispatches →</a>
+    </div>
+
+    {recentPosts.length > 0 ? (
+      <ul class="post-list">
+        {recentPosts.map((post) => (
+          <li class="post-row">
+            <a href={`/blog/${post.id}/`}>
+              <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+              <div>
+                <h3 class="post-title">{post.data.title}</h3>
+                <p class="post-desc">{post.data.description}</p>
+              </div>
+              <div class="post-meta-right">
+                <span>{formatAuthor(post.data.author)}</span>
+                <span>{estimateReadingTime(post.body)}</span>
+              </div>
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="page-lead">First weekly dispatches are on the drafting table. Subscribe via <a href="/rss.xml">RSS</a>.</p>
+    )}
+  </section>
+
+  <section class="section container">
+    <div class="section-heading">
+      <h2><span class="section-num">03 //</span> The Co-Founders</h2>
+      <a href="/about/" class="section-link">About NYASB →</a>
+    </div>
+
+    <div class="founders-grid">
+      {STUDIO.founders.map((founder) => (
+        <article class="founder-card">
+          <div class="founder-head">
+            <div>
+              <h3>{founder.name}</h3>
+              <p class="founder-role">{founder.role}</p>
+            </div>
+            <span class="tag">{founder.handle}</span>
+          </div>
+          <p class="founder-bio">{founder.bio}</p>
+          <div class="founder-links">
+            <a href={founder.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+            {founder.links.twitter && (
+              <a href={founder.links.twitter} target="_blank" rel="noreferrer">X ↗</a>
+            )}
+            {founder.links.site && (
+              <a href={founder.links.site} target="_blank" rel="noreferrer">Personal site ↗</a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding-top: clamp(2.4rem, 5.5vw, 4.5rem);
+    padding-bottom: clamp(1.5rem, 3.5vw, 2.5rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.96fr);
+    gap: clamp(2rem, 4.5vw, 3.75rem);
+    align-items: center;
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .hero-lead {
+    margin: 0;
+    font-size: 1.04rem;
+    line-height: 1.72;
+    color: var(--ink-secondary);
+    max-width: 52ch;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 0.25rem;
+  }
+
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0.75rem 0 0;
+    padding-top: 1.15rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .telemetry dt {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .telemetry dd {
+    margin: 0.25rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .founders-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+  }
+
+  .founder-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.45rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .founder-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .founder-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .founder-role {
+    margin: 0.22rem 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.73rem;
+    color: var(--accent);
+  }
+
+  .founder-bio {
+    margin: 0;
+    font-size: 0.93rem;
+    line-height: 1.68;
+    color: var(--ink-secondary);
+  }
+
+  .founder-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.95rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .founder-links a:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 980px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .projects-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .projects-grid,
+    .founders-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .telemetry {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

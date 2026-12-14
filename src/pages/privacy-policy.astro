@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import privacyPolicyHtml from '../data/legacy-html/privacy-policy.html?raw';
+---
+
+<BaseLayout
+  title="Privacy Policy"
+  description="NYASB LLC Privacy Policy and Cadence Privacy Notice."
+  currentPath="/privacy-policy/"
+>
+  <section class="section container legal-shell">
+    <span class="eyebrow">Legal · NYASB LLC</span>
+    <h1 class="page-title">Privacy Policy</h1>
+    <p class="page-lead">
+      Includes the <a href="#cadence-privacy" class="inline-link">Cadence Privacy Notice</a> and general NYASB LLC privacy disclosures.
+    </p>
+
+    <div class="legal-doc prose legal-content">
+      <Fragment set:html={privacyPolicyHtml} />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-shell {
+    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .inline-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .legal-content {
+    margin-top: 1.75rem;
+  }
+
+  .legal-content :global(h2:first-child) {
+    margin-top: 0;
+  }
+</style>

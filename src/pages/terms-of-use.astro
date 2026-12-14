@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { STUDIO } from '../data/studio';
+---
+
+<BaseLayout
+  title="Terms of Use"
+  description="Terms of Use for NYASB LLC apps and services."
+  currentPath="/terms-of-use/"
+>
+  <section class="section container legal-shell">
+    <span class="eyebrow">Legal · NYASB LLC</span>
+    <h1 class="page-title">Terms of Use</h1>
+
+    <div class="legal-doc prose legal-content">
+      <p>
+        These Terms of Use govern your use of websites and applications operated by <strong>NYASB LLC</strong>.
+        If you use <strong>Cadence</strong>, please refer to the dedicated
+        <a href="/cadence-terms/">Cadence Terms of Service</a>, which take precedence for Cadence services.
+      </p>
+      <h2>General Use</h2>
+      <p>
+        Our apps and websites are provided on an “as is” and “as available” basis. You agree to use
+        them lawfully and not attempt to disrupt, reverse-engineer, or abuse our services.
+      </p>
+      <h2>Privacy &amp; Support</h2>
+      <p>
+        Please review our <a href="/privacy-policy/">Privacy Policy</a> for information on how data
+        is handled. For questions, support, or account deletion requests, visit our
+        <a href="/contact-us/">Contact Us</a> page or email
+        <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .legal-shell {
+    padding-top: clamp(2.4rem, 5vw, 3.5rem);
+  }
+
+  .legal-content {
+    margin-top: 1.5rem;
+  }
+</style>

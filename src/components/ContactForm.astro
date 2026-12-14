@@ -1,0 +1,223 @@
+---
+import { STUDIO } from '../data/studio';
+---
+
+<form class="contact-form" id="nyasb-contact-form" data-endpoint={STUDIO.contactEndpoint} novalidate>
+  <div class="form-row">
+    <div class="field">
+      <label for="cf-name">Name <span class="req">*</span></label>
+      <input id="cf-name" name="name" type="text" required autocomplete="name" placeholder="Your name" />
+    </div>
+
+    <div class="field">
+      <label for="cf-email">Email <span class="req">*</span></label>
+      <input id="cf-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="cf-topic">Topic</label>
+    <select id="cf-topic" name="topic">
+      <option value="General / Say hi">General / Say hi</option>
+      <option value="Cadence support">Cadence support</option>
+      <option value="Delete my Cadence account">Delete my Cadence account</option>
+      <option value="App / Game feedback">App / Game feedback</option>
+      <option value="Collaboration / Press">Collaboration / Press</option>
+    </select>
+  </div>
+
+  <!-- Honeypot field for spam bots -->
+  <div class="hp-field" aria-hidden="true">
+    <label for="cf-company">Company</label>
+    <input id="cf-company" name="company" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="field">
+    <label for="cf-message">Message <span class="req">*</span></label>
+    <textarea
+      id="cf-message"
+      name="message"
+      rows="6"
+      required
+      placeholder="Tell us what you're reaching out about. For app support, include your app version, device/OS, and account email. Do not include passwords or private transcripts."
+    ></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" id="cf-submit">Send message →</button>
+    <span class="form-alt">
+      Or email <a href={`mailto:${STUDIO.email}`}>{STUDIO.email}</a> directly.
+    </span>
+  </div>
+
+  <p class="form-status" id="cf-status" role="status" aria-live="polite"></p>
+</form>
+
+<style>
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: clamp(1.25rem, 3vw, 1.85rem);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .field label {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+  }
+
+  .req {
+    color: var(--amber);
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.68rem 0.85rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+
+  .field textarea {
+    resize: vertical;
+    min-height: 8rem;
+  }
+
+  .hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 1.2rem;
+    margin-top: 0.25rem;
+  }
+
+  .form-alt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+  }
+
+  .form-alt a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .form-status {
+    margin: 0;
+    min-height: 1.3em;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .form-status[data-state='ok'] {
+    color: var(--accent);
+  }
+
+  .form-status[data-state='err'] {
+    color: var(--amber);
+  }
+
+  @media (max-width: 640px) {
+    .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const form = document.getElementById('nyasb-contact-form') as HTMLFormElement | null;
+  const statusEl = document.getElementById('cf-status');
+  const submitBtn = document.getElementById('cf-submit') as HTMLButtonElement | null;
+
+  if (form && statusEl && submitBtn) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = new FormData(form);
+      const payload = {
+        name: String(data.get('name') || '').trim(),
+        email: String(data.get('email') || '').trim(),
+        topic: String(data.get('topic') || 'General / Say hi').trim(),
+        message: String(data.get('message') || '').trim(),
+        company: String(data.get('company') || '').trim(),
+        sourceHost: window.location.hostname,
+      };
+
+      if (!payload.name || !payload.email || !payload.message) {
+        statusEl.dataset.state = 'err';
+        statusEl.textContent = 'Please fill in your name, email, and message.';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+      statusEl.dataset.state = '';
+      statusEl.textContent = '';
+
+      try {
+        const res = await fetch(form.dataset.endpoint || '', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body?.error || 'Could not submit right now.');
+        }
+        statusEl.dataset.state = 'ok';
+        statusEl.textContent = 'Received — thank you. We will get back to you soon.';
+        form.reset();
+      } catch (err) {
+        statusEl.dataset.state = 'err';
+        statusEl.textContent =
+          err instanceof Error
+            ? `${err.message} You can also email nyasb.devs@gmail.com directly.`
+            : 'Submission failed. Please email nyasb.devs@gmail.com directly.';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send message →';
+      }
+    });
+  }
+</script>

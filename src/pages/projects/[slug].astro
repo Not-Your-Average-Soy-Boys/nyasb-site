@@ -1,0 +1,213 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import {
+  CATEGORY_LABELS,
+  STATUS_LABELS,
+  formatAuthor,
+  formatDate,
+  getPublishedPosts,
+  getSortedProjects,
+} from '../../utils/content';
+
+export async function getStaticPaths() {
+  const projects = await getSortedProjects();
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const allPosts = await getPublishedPosts();
+const relatedPosts = allPosts.filter((post) => post.data.projects.includes(project.id));
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.tagline}
+  currentPath={`/projects/${project.id}/`}
+>
+  <article class="container dossier">
+    <a href="/projects/" class="back-link">← All projects</a>
+
+    <header class="dossier-head">
+      <div class="dossier-meta">
+        <span class="tag">{project.data.catalogId}</span>
+        <span class="tag">{CATEGORY_LABELS[project.data.category]}</span>
+        <span class={`status-pill status-${project.data.status}`}>{STATUS_LABELS[project.data.status]}</span>
+        <span class="dossier-year">{project.data.year}</span>
+      </div>
+
+      <h1 class="page-title">{project.data.title}</h1>
+      <p class="page-lead">{project.data.tagline}</p>
+
+      <div class="dossier-actions">
+        {project.data.url && (
+          <a href={project.data.url} class="btn btn-primary" target="_blank" rel="noreferrer">
+            Visit live site ↗
+          </a>
+        )}
+        {project.data.repoUrl && (
+          <a href={project.data.repoUrl} class="btn" target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        )}
+        <a href="/contact-us/" class="btn">Feedback / Support</a>
+      </div>
+    </header>
+
+    <div class="dossier-layout">
+      <div class="prose dossier-body">
+        <Content />
+      </div>
+
+      <aside class="dossier-sidebar">
+        <div class="spec-panel">
+          <h2>Stack</h2>
+          <div class="spec-tags">
+            {project.data.stack.map((tech) => (
+              <span class="tag">{tech}</span>
+            ))}
+          </div>
+        </div>
+
+        {project.data.highlights.length > 0 && (
+          <div class="spec-panel">
+            <h2>Key Notes</h2>
+            <ul class="highlight-list">
+              {project.data.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+
+    {relatedPosts.length > 0 && (
+      <section class="section">
+        <div class="section-heading">
+          <h2><span class="section-num">LOG //</span> Related Devlog Dispatches</h2>
+          <a href="/blog/" class="section-link">All dispatches →</a>
+        </div>
+
+        <ul class="post-list">
+          {relatedPosts.map((post) => (
+            <li class="post-row">
+              <a href={`/blog/${post.id}/`}>
+                <time class="post-date" datetime={post.data.pubDate.toISOString()}>
+                  {formatDate(post.data.pubDate)}
+                </time>
+                <div>
+                  <h3 class="post-title">{post.data.title}</h3>
+                  <p class="post-desc">{post.data.description}</p>
+                </div>
+                <div class="post-meta-right">
+                  <span>{formatAuthor(post.data.author)}</span>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<style>
+  .dossier {
+    padding-top: clamp(2rem, 4.5vw, 3.25rem);
+  }
+
+  .back-link {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .dossier-head {
+    padding-bottom: 1.85rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dossier-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .dossier-year {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    margin-left: 0.25rem;
+  }
+
+  .dossier-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+  }
+
+  .dossier-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.75fr);
+    gap: clamp(1.75rem, 4vw, 3.25rem);
+    margin-top: 2rem;
+    align-items: start;
+  }
+
+  .dossier-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .spec-panel {
+    padding: 1.25rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .spec-panel h2 {
+    margin: 0 0 0.85rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .highlight-list {
+    margin: 0;
+    padding-left: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 840px) {
+    .dossier-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
