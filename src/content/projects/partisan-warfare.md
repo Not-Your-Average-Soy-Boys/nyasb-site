@@ -1,12 +1,14 @@
 ---
 catalogId: "05"
 title: "Partisan Warfare"
-tagline: "First-person multiplayer prototype built in Unreal Engine 5.9 with C++, custom broadcast-style HUD, and instant friend-hosted lobbies."
+tagline: "Take over Convention Hall in a three-minute political showdown for up to eight players, built in Unreal Engine 5.9."
 category: "game"
 status: "playtest"
 featured: true
 order: 5
 year: "2026"
+url: "https://partisan-warfare.kitwiseapp.workers.dev"
+urlLabel: "Get the playtest"
 cover: "/showcase/partisan-warfare/cover-wide.jpg"
 coverTall: "/showcase/partisan-warfare/cover-tall.jpg"
 stack: ["Unreal Engine 5.9", "C++", "Blueprints", "Multiplayer"]
@@ -20,18 +22,9 @@ theme:
   border: "rgba(20, 33, 61, 0.15)"
   dark: false
   serifTitle: false
-screenshots:
-  - src: "/showcase/partisan-warfare/hall.jpg"
-    alt: "Partisan Warfare convention hall map lighting pass in Unreal Engine 5.9"
-    caption: "Convention Hall arena — Unreal Engine 5.9"
-    kind: "wide"
-  - src: "/showcase/partisan-warfare/hud-comparison.jpg"
-    alt: "Partisan Warfare Election Night HUD design iteration"
-    caption: "Election Night HUD design iteration"
-    kind: "wide"
 highlights:
   - "Built in Unreal Engine 5.9 combining C++ gameplay systems and Blueprints"
-  - "Frictionless Quick Join & Host Room launcher for fast friend playtests"
+  - "Quick Join, Host Room and Solo Practice from the in-game menu, with copyable room invites"
   - "Custom Election Night HUD, weapon reload tuning, and spatial audio mix iterations"
 ---
 

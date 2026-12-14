@@ -33,6 +33,7 @@ const projects = defineCollection({
     year: z.string(),
     stack: z.array(z.string()).default([]),
     url: z.string().url().optional(),
+    urlLabel: z.string().optional(),
     repoUrl: z.string().url().optional(),
     icon: z.string().optional(),
     cover: z.string().optional(),

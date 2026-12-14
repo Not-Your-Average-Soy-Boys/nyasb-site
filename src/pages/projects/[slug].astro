@@ -74,7 +74,7 @@ const allPhones = shots.length > 0 && shots.every((s) => s.kind === 'phone');
       <div class="dossier-actions">
         {project.data.url && (
           <a href={project.data.url} class="hero-btn hero-btn-accent" target="_blank" rel="noreferrer">
-            Visit {new URL(project.data.url).hostname.replace(/^www\./, '')} ↗
+            {project.data.urlLabel ?? `Visit ${new URL(project.data.url).hostname.replace(/^www\./, '')}`} ↗
           </a>
         )}
         {project.data.repoUrl && (
