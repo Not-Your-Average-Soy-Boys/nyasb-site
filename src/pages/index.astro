@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSplash from '../components/HeroSplash.astro';
 import ProductShowcase from '../components/ProductShowcase.astro';
 import { STUDIO } from '../data/studio';
 import {
@@ -13,39 +14,23 @@ import {
 const allProjects = await getSortedProjects();
 const featuredProjects = allProjects.filter((p) => p.data.featured).slice(0, 5);
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
-const iconShowcase = allProjects.filter((p) => p.data.icon);
 ---
 
 <BaseLayout title={STUDIO.shortName} description={STUDIO.tagline} currentPath="/">
-  <section class="hero container">
-    <div class="hero-inner">
-      <span class="eyebrow">NYASB · {STUDIO.location}</span>
-      <h1 class="display-title">
-        Consumer apps, games, and developer tools <em>built from scratch.</em>
-      </h1>
-      <p class="hero-lead">{STUDIO.heroSub}</p>
+  <HeroSplash />
 
-      <div class="hero-actions">
+  <section class="intro-band container">
+    <div class="intro-copy">
+      <p class="intro-lead">{STUDIO.heroSub}</p>
+      <div class="intro-actions">
         <a href="/projects/" class="btn btn-primary">Explore all {allProjects.length} products →</a>
         <a href="/blog/" class="btn">Weekly devlog</a>
         <a href="/contact-us/" class="btn">Get in touch</a>
       </div>
-
-      <div class="app-dock" aria-label="Featured products quick jump">
-        {iconShowcase.map((p) => (
-          <a href={`/projects/${p.id}/`} class="dock-item">
-            <img src={p.data.icon} alt={`${p.data.title} app icon`} width="40" height="40" />
-            <div>
-              <strong>{p.data.title}</strong>
-              <span>{p.data.year}</span>
-            </div>
-          </a>
-        ))}
-      </div>
     </div>
   </section>
 
-  <section class="section container">
+  <section class="section container roundup-section">
     <div class="section-heading">
       <h2>Product Roundup</h2>
       <a href="/projects/" class="section-link">See all {allProjects.length} products &amp; screenshots →</a>
@@ -122,85 +107,37 @@ const iconShowcase = allProjects.filter((p) => p.data.icon);
 </BaseLayout>
 
 <style>
-  .hero {
-    padding-top: clamp(3rem, 7vw, 5.5rem);
-    padding-bottom: clamp(1rem, 2.5vw, 2rem);
+  .intro-band {
+    padding-top: clamp(2.1rem, 4vw, 3rem);
+    padding-bottom: 0.5rem;
   }
 
-  .hero-inner {
-    max-width: 820px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.35rem;
-  }
-
-  .hero-lead {
-    margin: 0;
-    font-size: clamp(1.04rem, 1.6vw, 1.18rem);
-    line-height: 1.72;
-    color: var(--ink-secondary);
-    max-width: 60ch;
-  }
-
-  .hero-actions {
+  .intro-copy {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.7rem;
-    margin-top: 0.2rem;
-  }
-
-  .app-dock {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
-    width: 100%;
-  }
-
-  .dock-item {
-    display: inline-flex;
     align-items: center;
-    gap: 0.65rem;
-    padding: 0.5rem 0.9rem 0.5rem 0.55rem;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: var(--bg-subtle);
-    transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
   }
 
-  .dock-item:hover {
-    transform: translateY(-2px);
-    background: #ffffff;
-    border-color: var(--border-strong);
-    box-shadow: var(--shadow-sm);
+  .intro-lead {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.68;
+    color: var(--ink-secondary);
+    max-width: 58ch;
   }
 
-  .dock-item img {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    object-fit: cover;
-    background: #ffffff;
-    border: 1px solid var(--border);
-  }
-
-  .dock-item div {
+  .intro-actions {
     display: flex;
-    flex-direction: column;
-    line-height: 1.25;
+    flex-wrap: wrap;
+    gap: 0.6rem;
   }
 
-  .dock-item strong {
-    font-size: 0.88rem;
-    color: var(--ink);
-  }
-
-  .dock-item span {
-    font-size: 0.74rem;
-    color: var(--ink-muted);
+  .roundup-section {
+    padding-top: clamp(2.25rem, 4vw, 3rem);
   }
 
   .showcase-stack {

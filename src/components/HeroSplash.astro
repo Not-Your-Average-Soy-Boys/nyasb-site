@@ -1,0 +1,300 @@
+---
+interface SplashSlice {
+  slug: string;
+  title: string;
+  category: string;
+  image: string;
+  bg: string;
+  accent: string;
+  position?: string;
+}
+
+const SLICES: SplashSlice[] = [
+  {
+    slug: 'cadence',
+    title: 'Cadence',
+    category: 'Meeting AI',
+    image: '/showcase/cadence/iphone-transcript.jpg',
+    bg: '#2B6A5F',
+    accent: '#2B6A5F',
+    position: 'center 22%',
+  },
+  {
+    slug: 'kitwise',
+    title: 'Kitwise',
+    category: 'Study App',
+    image: '/showcase/kitwise/03-plan.png',
+    bg: '#0F3D3A',
+    accent: '#1F6F66',
+    position: 'center 72%',
+  },
+  {
+    slug: 'cliptailor',
+    title: 'ClipTailor',
+    category: 'Video Editor',
+    image: '/showcase/cliptailor/card-carousel.jpg',
+    bg: '#10151C',
+    accent: '#0B7285',
+    position: 'center center',
+  },
+  {
+    slug: 'evident',
+    title: 'Current Care',
+    category: 'Clinical Evidence',
+    image: '/showcase/evident/08-feed.png',
+    bg: '#0F1B2D',
+    accent: '#0A6B5E',
+    position: 'center 18%',
+  },
+  {
+    slug: 'partisan-warfare',
+    title: 'Partisan Warfare',
+    category: 'Unreal 5.9 Game',
+    image: '/showcase/partisan-warfare/hall.jpg',
+    bg: '#14213D',
+    accent: '#C83E37',
+    position: 'center center',
+  },
+];
+---
+
+<section class="hero-splash" aria-label="NYASB Featured Products Showcase">
+  <div class="splash-panels">
+    {SLICES.map((slice) => (
+      <a
+        href={`/projects/${slice.slug}/`}
+        class="splash-slice"
+        style={`--slice-bg: ${slice.bg}; --slice-accent: ${slice.accent};`}
+        aria-label={`View ${slice.title} (${slice.category})`}
+      >
+        <img
+          src={slice.image}
+          alt={`${slice.title} preview`}
+          style={`object-position: ${slice.position || 'center'};`}
+          decoding="async"
+        />
+        <div class="slice-vignette" aria-hidden="true"></div>
+        <div class="slice-label">
+          <span class="slice-dot" aria-hidden="true"></span>
+          <span class="slice-name">{slice.title}</span>
+          <span class="slice-cat">{slice.category}</span>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <div class="splash-center" aria-hidden="false">
+    <div class="splash-scrim" aria-hidden="true"></div>
+    <div class="splash-brand-lockup">
+      <span class="splash-emblem" aria-hidden="true">NY</span>
+      <h1 class="splash-wordmark">NYASB</h1>
+    </div>
+    <p class="splash-sub">Consumer apps, games, and developer tools built in Boston.</p>
+  </div>
+</section>
+
+<style>
+  .hero-splash {
+    position: relative;
+    width: 100%;
+    height: clamp(360px, 54vh, 540px);
+    overflow: hidden;
+    background: #0f172a;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .splash-panels {
+    display: flex;
+    width: 100%;
+    height: 100%;
+  }
+
+  .splash-slice {
+    position: relative;
+    flex: 1 1 0%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--slice-bg);
+    border-right: 2px solid rgba(15, 23, 42, 0.55);
+    transition: flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+  }
+
+  .splash-slice:last-child {
+    border-right: none;
+  }
+
+  .splash-slice img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.03);
+    filter: saturate(1.06) brightness(0.86);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+  }
+
+  .slice-vignette {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(9, 13, 22, 0.28) 0%,
+      rgba(9, 13, 22, 0.46) 48%,
+      rgba(9, 13, 22, 0.68) 100%
+    );
+    transition: opacity 0.3s ease;
+  }
+
+  .splash-panels:hover .splash-slice {
+    flex-grow: 0.88;
+  }
+
+  .splash-panels:hover .splash-slice:hover {
+    flex-grow: 1.55;
+  }
+
+  .splash-slice:hover img {
+    transform: scale(1.08);
+    filter: saturate(1.14) brightness(0.98);
+  }
+
+  .splash-slice:hover .slice-vignette {
+    opacity: 0.72;
+  }
+
+  .slice-label {
+    position: absolute;
+    left: 0.85rem;
+    right: 0.85rem;
+    bottom: 0.9rem;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.36rem 0.72rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.64);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #ffffff;
+    font-size: 0.76rem;
+    width: fit-content;
+    max-width: calc(100% - 1.7rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: transform 0.22s ease, background-color 0.22s ease;
+  }
+
+  .splash-slice:hover .slice-label {
+    transform: translateY(-2px);
+    background: rgba(15, 23, 42, 0.85);
+  }
+
+  .slice-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--slice-accent);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    flex-shrink: 0;
+  }
+
+  .slice-name {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .slice-cat {
+    color: rgba(255, 255, 255, 0.74);
+    font-weight: 500;
+  }
+
+  /* Centered NYASB lockup floating across all 5 slices */
+  .splash-center {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5rem;
+    pointer-events: none;
+  }
+
+  .splash-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 56% 42% at 50% 50%,
+      rgba(9, 13, 22, 0.68) 0%,
+      rgba(9, 13, 22, 0.34) 55%,
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  .splash-brand-lockup {
+    position: relative;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .splash-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(2.85rem, 5.5vw, 4.2rem);
+    height: clamp(2.85rem, 5.5vw, 4.2rem);
+    border-radius: 50%;
+    background: #ffffff;
+    color: #111827;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+    letter-spacing: -0.04em;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .splash-wordmark {
+    margin: 0;
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 6.2vw, 4.6rem);
+    line-height: 1;
+    letter-spacing: 0.1em;
+    text-shadow: 0 6px 28px rgba(0, 0, 0, 0.58), 0 2px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .splash-sub {
+    position: relative;
+    z-index: 2;
+    margin: 0.85rem 0 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: clamp(0.92rem, 1.5vw, 1.12rem);
+    font-weight: 500;
+    max-width: 48ch;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  }
+
+  @media (max-width: 900px) {
+    .slice-cat {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .hero-splash {
+      height: 360px;
+    }
+
+    .slice-label {
+      display: none;
+    }
+  }
+</style>
