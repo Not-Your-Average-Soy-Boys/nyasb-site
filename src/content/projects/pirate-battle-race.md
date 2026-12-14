@@ -7,6 +7,8 @@ status: "playtest"
 featured: true
 order: 6
 year: "2026"
+url: "https://pirate-battle-race.kitwiseapp.workers.dev"
+urlLabel: "Get the playtest"
 cover: "/showcase/pirate-battle-race/cover-wide.jpg"
 coverTall: "/showcase/pirate-battle-race/cover-tall.jpg"
 icon: "/showcase/pirate-battle-race/icon.png"
