@@ -45,3 +45,7 @@ The following routes are referenced by App Store / Google Play listings, Cadence
 ## Contact Form Worker
 
 `worker/` contains the lightweight Cloudflare Worker (`nyasb-contact`) deployed on the NYASB company Cloudflare account (`nyasb.devs`).
+
+## Private Downloads & Playtest Portal (`downloads-worker/`)
+
+`downloads-worker/` contains the strictly gated Cloudflare Worker (`nyasb-downloads`, backed by D1 `nyasb-downloads-db` and private R2 `nyasb-private-downloads`) for distributing internal apps (e.g., Boards macOS + signed Tauri auto-updates) and private game playtest builds before public launch. It is intentionally unlinked from the public Astro site, returns `noindex` headers, and requires Google OAuth or Resend Email OTP against a D1 email allowlist. Secrets live in OpenBao at `bao://apps/nyasb-site/prod/downloads`.

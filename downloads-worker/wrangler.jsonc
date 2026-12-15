@@ -1,0 +1,28 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "nyasb-downloads",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "account_id": "dde07ac94a04cfb511c1135db187497e",
+  "workers_dev": true,
+  "vars": {
+    "RESEND_FROM": "NYASB Releases <releases@nyasb.com>"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nyasb-downloads-db",
+      "database_id": "355ba2ac-e621-4884-8765-0994b2b35384",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "BUCKET",
+      "bucket_name": "nyasb-private-downloads"
+    }
+  ]
+}
