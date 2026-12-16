@@ -1,9 +1,25 @@
+export interface EmailMessageBuilder {
+  to: string | { email: string; name: string } | Array<string | { email: string; name: string }>;
+  from: string | { email: string; name: string };
+  subject: string;
+  html?: string;
+  text?: string;
+  replyTo?: string | { email: string; name: string };
+}
+
+export interface EmailSenderBinding {
+  send(message: EmailMessageBuilder): Promise<{ messageId?: string } | void>;
+}
+
 export interface Env {
   DB: D1Database;
   BUCKET: R2Bucket;
+  EMAIL?: EmailSenderBinding;
   ADMIN_TOKEN: string;
   SESSION_SECRET: string;
   PUBLIC_ORIGIN?: string;
+  EMAIL_FROM_ADDRESS?: string;
+  EMAIL_FROM_NAME?: string;
   RESEND_API_KEY?: string;
   RESEND_FROM?: string;
   GOOGLE_CLIENT_ID?: string;

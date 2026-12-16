@@ -7,8 +7,15 @@
   "workers_dev": true,
   "vars": {
     "PUBLIC_ORIGIN": "https://downloads.nyasb.com",
+    "EMAIL_FROM_ADDRESS": "releases@releases.cliptailor.app",
+    "EMAIL_FROM_NAME": "NYASB Releases",
     "RESEND_FROM": "NYASB Releases <releases@nyasb.com>"
   },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
   "observability": {
     "enabled": true
   },

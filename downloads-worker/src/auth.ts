@@ -171,7 +171,9 @@ export function isGoogleOAuthConfigured(env: Env): boolean {
 }
 
 export function isResendConfigured(env: Env): boolean {
-  return Boolean(env.RESEND_API_KEY?.trim());
+  return Boolean(
+    (env.EMAIL && env.EMAIL_FROM_ADDRESS?.trim()) || env.RESEND_API_KEY?.trim()
+  );
 }
 
 export async function createGoogleAuthUrl(c: Context<AppBindings>, redirectTo = '/'): Promise<string> {
@@ -271,6 +273,45 @@ export async function createEmailOtpChallenge(
 
   const origin = getPublicOrigin(reqUrl, env);
   const verifyUrl = `${origin}/auth/email/verify?token=${encodeURIComponent(magicToken)}`;
+  const subject = `NYASB sign-in code: ${code}`;
+  const text = [
+    'Use this one-time code to sign in to NYASB Private Releases:',
+    '',
+    `  ${code}`,
+    '',
+    'Or open this sign-in link (valid for 15 minutes):',
+    verifyUrl,
+    '',
+    'If you did not request this, you can safely ignore this email.',
+  ].join('\n');
+  const html = [
+    '<div style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;max-width:480px;margin:0 auto;color:#111827">',
+    '<p style="font-size:14px;color:#4b5563">Use this one-time code to sign in to <strong>NYASB Private Releases</strong>:</p>',
+    `<p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:20px 0">${code}</p>`,
+    `<p style="margin:20px 0"><a href="${verifyUrl}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Sign in to NYASB Releases</a></p>`,
+    '<p style="font-size:12px;color:#6b7280">This link and code expire in 15 minutes. If you did not request this, you can ignore this email.</p>',
+    '</div>',
+  ].join('');
+
+  if (env.EMAIL && env.EMAIL_FROM_ADDRESS?.trim()) {
+    try {
+      await env.EMAIL.send({
+        to: email,
+        from: {
+          email: env.EMAIL_FROM_ADDRESS.trim(),
+          name: env.EMAIL_FROM_NAME?.trim() || 'NYASB Releases',
+        },
+        subject,
+        html,
+        text,
+      });
+      return { sent: true };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'email_send_failed';
+      return { sent: false, reason: `cf_email_error:${msg}` };
+    }
+  }
+
   const from = env.RESEND_FROM?.trim() || 'NYASB Private Releases <onboarding@resend.dev>';
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -282,17 +323,9 @@ export async function createEmailOtpChallenge(
     body: JSON.stringify({
       from,
       to: [email],
-      subject: `NYASB sign-in code: ${code}`,
-      text: [
-        'Use this one-time code to sign in to NYASB Private Releases:',
-        '',
-        `  ${code}`,
-        '',
-        'Or open this sign-in link (valid for 15 minutes):',
-        verifyUrl,
-        '',
-        'If you did not request this, you can safely ignore this email.',
-      ].join('\n'),
+      subject,
+      html,
+      text,
     }),
   });
 
