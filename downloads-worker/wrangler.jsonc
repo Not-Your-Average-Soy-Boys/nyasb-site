@@ -6,6 +6,7 @@
   "account_id": "dde07ac94a04cfb511c1135db187497e",
   "workers_dev": true,
   "vars": {
+    "PUBLIC_ORIGIN": "https://downloads.nyasb.com",
     "RESEND_FROM": "NYASB Releases <releases@nyasb.com>"
   },
   "observability": {
